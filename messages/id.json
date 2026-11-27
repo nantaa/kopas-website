@@ -41,8 +41,10 @@
     }
   },
   "home": {
+    "packagesEyebrow": "01 · KATALOG HARGA TETAP",
     "packagesTitle": "Sembilan paket dengan harga tetap",
     "packagesSubtitle": "Dari landing page dan brand kit hingga sistem ERP, aplikasi produktivitas tim, dan platform SaaS kustom.",
+    "processEyebrow": "02 · ALUR PENGERJAAN",
     "howTitle": "Cara kerjanya",
     "step1Title": "Pilih paket",
     "step1Body": "Tentukan layanan web, identitas, atau optimasi yang paling sesuai.",
@@ -54,6 +56,7 @@
     "after1": "Kami mengonfirmasi ketersediaan slot di jadwal kerja.",
     "after2": "Anda mengirim brief singkat dan materi usaha.",
     "after3": "Proyek berjalan bertahap sesuai jadwal yang disepakati.",
+    "faqEyebrow": "03 · PERTANYAAN UMUM",
     "faqTitle": "Pertanyaan umum",
     "faq": [
       {
@@ -146,7 +149,12 @@
     "settings": "Pengaturan privasi"
   },
   "footer": {
+    "studioTitle": "Studio",
+    "contactTitle": "Kontak langsung",
+    "hoursNote": "Harga IDR tetap · Jadwal hari kerja",
     "packages": "Paket",
+    "finder": "Cari paket saya",
+    "quote": "Buat penawaran",
     "legal": "Ketentuan dan privasi",
     "privacy": "Pengaturan privasi",
     "email": "Email",

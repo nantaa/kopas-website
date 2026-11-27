@@ -6,6 +6,7 @@ import { getCatalog } from "@/lib/catalog";
 import PackageCard from "@/components/catalog/PackageCard";
 import HeroScopeBlueprint from "@/components/hero/HeroScopeBlueprint";
 import { BrandHorizonDivider } from "@/components/hero/BrandGeometry";
+import SectionTransition from "@/components/layout/SectionTransition";
 
 export async function generateMetadata({
   params,
@@ -41,7 +42,7 @@ export default async function HomePage({
   return (
     <>
       {/* 1. Hero — Warm Cream 60% field + Live Scope Blueprint + Sunrise Orange CTA */}
-      <section className="border-b border-[var(--color-border)] bg-[var(--color-bg-warm)]">
+      <section className="bg-[var(--color-bg-warm)]">
         <div className="mx-auto max-w-[1120px] px-4 py-10 sm:py-16 md:px-6">
           <div className="grid grid-cols-1 gap-8 md:grid-cols-[1.06fr_0.94fr] md:items-center">
             <div className="max-w-xl space-y-5">
@@ -96,9 +97,21 @@ export default async function HomePage({
         </div>
       </section>
 
+      <SectionTransition variant="step-warm-to-paper" />
+
       {/* 2. Packages (9 fixed-price cards including App/SaaS tiers) */}
       <section className="mx-auto max-w-[1120px] px-4 py-12 sm:py-16 md:px-6 space-y-8">
-        <div className="space-y-2 max-w-[65ch]">
+        <div className="space-y-3 max-w-[65ch]">
+          <div className="flex items-center gap-3">
+            <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--color-blue-link)]">
+              {t("home.packagesEyebrow")}
+            </span>
+            <span aria-hidden="true" className="grid h-[3px] w-14 grid-cols-[60fr_28fr_12fr] rounded-full overflow-hidden">
+              <span className="bg-[var(--color-ink)]" />
+              <span className="bg-[var(--color-cta)]" />
+              <span className="bg-[var(--color-terracotta)]" />
+            </span>
+          </div>
           <h2 className="font-display text-2xl sm:text-3xl font-bold text-[var(--color-ink)]">
             {t("home.packagesTitle")}
           </h2>
@@ -125,10 +138,12 @@ export default async function HomePage({
         )}
       </section>
 
-      <BrandHorizonDivider />
+      <BrandHorizonDivider label={t("home.processEyebrow")} />
+
+      <SectionTransition variant="step-paper-to-surface" />
 
       {/* 3. How It Works & What Happens After */}
-      <section className="border-y border-[var(--color-border)] bg-[var(--color-surface)]">
+      <section className="bg-[var(--color-surface)]">
         <div className="mx-auto max-w-[1120px] px-4 py-12 sm:py-16 md:px-6 grid grid-cols-1 gap-10 lg:grid-cols-2">
           <div className="space-y-5">
             <h2 className="font-display text-2xl font-bold text-[var(--color-ink)]">
@@ -175,11 +190,25 @@ export default async function HomePage({
         </div>
       </section>
 
+      <SectionTransition variant="step-surface-to-paper" />
+
       {/* 4. FAQ (6 questions collapsed via accessible <details>/<summary>, zero headings inside summary) */}
       <section className="mx-auto max-w-[1120px] px-4 py-12 sm:py-16 md:px-6 space-y-6">
-        <h2 id="faq-heading" className="font-display text-2xl font-bold text-[var(--color-ink)]">
-          {t("home.faqTitle")}
-        </h2>
+        <div className="space-y-2.5">
+          <div className="flex items-center gap-3">
+            <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--color-blue-link)]">
+              {t("home.faqEyebrow")}
+            </span>
+            <span aria-hidden="true" className="grid h-[3px] w-14 grid-cols-[60fr_28fr_12fr] rounded-full overflow-hidden">
+              <span className="bg-[var(--color-ink)]" />
+              <span className="bg-[var(--color-cta)]" />
+              <span className="bg-[var(--color-terracotta)]" />
+            </span>
+          </div>
+          <h2 id="faq-heading" className="font-display text-2xl font-bold text-[var(--color-ink)]">
+            {t("home.faqTitle")}
+          </h2>
+        </div>
 
         <div className="kps-accordion divide-y divide-[var(--color-border)] rounded-[14px] border border-[var(--color-border-strong)] bg-[var(--color-bg)]">
           {faqItems.slice(0, 6).map((item, idx) => (

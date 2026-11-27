@@ -47,14 +47,27 @@ export default async function PackagesPage({
         </p>
       ) : (
         <div className="space-y-12">
-          {sortedCategories.map((cat) => {
+          {sortedCategories.map((cat, catIdx) => {
             const catPackages = catalog.packages.filter((p) => p.category_slug === cat.slug);
             if (catPackages.length === 0) return null;
+            const catNum = String(catIdx + 1).padStart(2, "0");
             return (
-              <section key={cat.slug} className="space-y-5">
-                <h2 className="font-display text-2xl font-bold text-[var(--color-ink)] border-b border-[var(--color-border)] pb-2">
-                  {typedLocale === "id" ? cat.name_id : cat.name_en}
-                </h2>
+              <section key={cat.slug} className="space-y-6">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3">
+                  <div className="flex items-center gap-3">
+                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[var(--color-ink)] font-display text-xs font-bold text-white tabular-nums">
+                      {catNum}
+                    </span>
+                    <h2 className="font-display text-xl sm:text-2xl font-bold text-[var(--color-ink)]">
+                      {typedLocale === "id" ? cat.name_id : cat.name_en}
+                    </h2>
+                  </div>
+                  <span aria-hidden="true" className="grid h-[3px] w-16 grid-cols-[60fr_28fr_12fr] rounded-full overflow-hidden">
+                    <span className="bg-[var(--color-ink)]" />
+                    <span className="bg-[var(--color-cta)]" />
+                    <span className="bg-[var(--color-terracotta)]" />
+                  </span>
+                </div>
                 <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                   {catPackages.map((pkg) => (
                     <PackageCard

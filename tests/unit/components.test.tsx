@@ -10,7 +10,11 @@ import SiteFooter from "@/components/layout/SiteFooter";
 import HeroScopeBlueprint from "@/components/hero/HeroScopeBlueprint";
 import TimelineBar from "@/components/timeline/TimelineBar";
 import QuotationDocument from "@/components/quote/QuotationDocument";
+import PackageCard from "@/components/catalog/PackageCard";
+import SectionTransition from "@/components/layout/SectionTransition";
+import { BrandHorizonDivider } from "@/components/hero/BrandGeometry";
 import { detectBrandLogoPaths } from "@/lib/brand-asset";
+import { sanitizeCatalogText } from "@/lib/catalog";
 import { buildQuotationViewModel } from "@/lib/quotation-document";
 import { buildQuote } from "@/lib/pricing";
 import { ConsentProvider } from "@/components/analytics/ConsentProvider";
@@ -239,6 +243,41 @@ describe("QuoteBuilder & FinderStepper UI Components", () => {
     expect(logos.length).toBeGreaterThan(0);
     expect(logos[0]).toHaveAttribute("src", "/brand/logomark-pdf.png");
     expect(logos[0]).toHaveAttribute("loading", "lazy");
+  });
+
+  it("sanitizeCatalogText repairs mojibake en-dashes and preserves clean UTF-8", () => {
+    expect(sanitizeCatalogText("Rp 2â€“5M")).toBe("Rp 2–5M");
+    expect(sanitizeCatalogText("Rp 5 â€“ 15 jt")).toBe("Rp 5 – 15 jt");
+    expect(sanitizeCatalogText("Normal text — stays clean")).toBe("Normal text — stays clean");
+  });
+
+  it("PackageCard renders corner pace badge, two deliverable preview chips, and inset pricing tray", () => {
+    const seo = FALLBACK_PACKAGES.find((p) => p.slug === "seo-starter")!;
+    renderWithIntl(<PackageCard pkg={seo} locale="en" perMonthLabel="per month" />);
+    expect(screen.getByTestId("package-card-tray")).toBeInTheDocument();
+    expect(screen.getByText(/Rush option/i)).toBeInTheDocument();
+    expect(screen.getByText(seo.deliverables_en[0])).toBeInTheDocument();
+    expect(screen.getByText(seo.deliverables_en[1])).toBeInTheDocument();
+  });
+
+  it("SiteFooter organizes Studio and Contact navigation groups with Sunrise Horizon accent bar", () => {
+    renderWithIntl(
+      <SiteFooter locale="en" logotypeSrc="/kode_pagi_studio_logotype.png" />
+    );
+    expect(screen.getByTestId("footer-horizon-band")).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: /Studio/i })).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: /Contact/i })).toBeInTheDocument();
+  });
+
+  it("SectionTransition and BrandHorizonDivider render non-line architectural transitions", () => {
+    render(
+      <>
+        <SectionTransition variant="step-warm-to-paper" />
+        <BrandHorizonDivider label="01 · PROCESS" />
+      </>
+    );
+    expect(screen.getByTestId("section-transition-step-warm-to-paper")).toBeInTheDocument();
+    expect(screen.getByTestId("brand-horizon-crest")).toBeInTheDocument();
   });
 });
 

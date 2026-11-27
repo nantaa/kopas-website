@@ -8,6 +8,7 @@ import { getCatalog } from "@/lib/catalog";
 import { formatIDR } from "@/lib/pricing";
 import { buildTimeline } from "@/lib/timeline";
 import TimelineBar from "@/components/timeline/TimelineBar";
+import { BrandHorizonDivider } from "@/components/hero/BrandGeometry";
 
 export async function generateMetadata({
   params,
@@ -127,6 +128,8 @@ export default async function PackageDetailPage({
             </ul>
           </section>
 
+          <BrandHorizonDivider />
+
           <section className="space-y-4">
             <h2 className="font-display text-xl font-bold text-[var(--color-ink)]">
               {t("schedule", { n: timeline.totalDays })}
@@ -143,7 +146,7 @@ export default async function PackageDetailPage({
               <p className="text-sm text-[var(--color-ink-muted)] leading-relaxed">{summary}</p>
             </div>
 
-            <div className="border-y border-[var(--color-border)] py-4 space-y-1">
+            <div className="rounded-[12px] border border-[var(--color-border-strong)] bg-white p-4 space-y-1">
               <p className="font-display text-3xl font-bold text-[var(--color-ink)] tabular-nums">
                 {formatIDR(pkg.base_price)}
               </p>

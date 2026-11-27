@@ -41,8 +41,10 @@
     }
   },
   "home": {
+    "packagesEyebrow": "01 · FIXED-SCOPE CATALOG",
     "packagesTitle": "Nine fixed-price packages",
     "packagesSubtitle": "From rapid landing pages and brand kits to custom ERP suites, Jira-style trackers, and multi-tenant SaaS.",
+    "processEyebrow": "02 · DELIVERY WORKFLOW",
     "howTitle": "How it works",
     "step1Title": "Pick a package",
     "step1Body": "Choose the website, brand, or optimization package that fits.",
@@ -54,6 +56,7 @@
     "after1": "We confirm calendar availability for your target schedule.",
     "after2": "You share a short project brief and core materials.",
     "after3": "Work progresses step by step along the published schedule.",
+    "faqEyebrow": "03 · COMMON QUESTIONS",
     "faqTitle": "Frequently asked questions",
     "faq": [
       {
@@ -146,7 +149,12 @@
     "settings": "Privacy settings"
   },
   "footer": {
+    "studioTitle": "Studio",
+    "contactTitle": "Contact",
+    "hoursNote": "Fixed IDR pricing · Mon–Fri schedule",
     "packages": "Packages",
+    "finder": "Find my package",
+    "quote": "Build your quote",
     "legal": "Terms and privacy",
     "privacy": "Privacy settings",
     "email": "Email",

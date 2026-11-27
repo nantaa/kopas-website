@@ -20,6 +20,17 @@ export interface CatalogBundle {
   source: "supabase" | "fallback";
 }
 
+/** Repairs common double-decoded UTF-8 punctuation from SQL imports (e.g. "â€“" -> "–"). */
+export function sanitizeCatalogText(value: string): string {
+  return value
+    .replaceAll("â€“", "–")
+    .replaceAll("â€”", "—")
+    .replaceAll("â€˜", "‘")
+    .replaceAll("â€™", "’")
+    .replaceAll("â€œ", "“")
+    .replaceAll("â€\u009d", "”");
+}
+
 function getAnonClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -92,8 +103,8 @@ async function fetchCatalogUncached(): Promise<CatalogBundle> {
         .filter((s) => s.package_id === p.id)
         .map((s) => ({
           step_key: s.step_key as StepKey,
-          label_id: String(s.label_id),
-          label_en: String(s.label_en),
+          label_id: sanitizeCatalogText(String(s.label_id)),
+          label_en: sanitizeCatalogText(String(s.label_en)),
           days: Number(s.days),
           sort_order: Number(s.sort_order),
         }));
@@ -107,19 +118,27 @@ async function fetchCatalogUncached(): Promise<CatalogBundle> {
         id: String(p.id),
         slug: String(p.slug),
         category_slug: catById.get(String(p.category_id)) ?? "web",
-        name_id: String(p.name_id),
-        name_en: String(p.name_en),
-        summary_id: String(p.summary_id),
-        summary_en: String(p.summary_en),
-        deliverables_id: Array.isArray(p.deliverables_id) ? p.deliverables_id.map(String) : [],
-        deliverables_en: Array.isArray(p.deliverables_en) ? p.deliverables_en.map(String) : [],
+        name_id: sanitizeCatalogText(String(p.name_id)),
+        name_en: sanitizeCatalogText(String(p.name_en)),
+        summary_id: sanitizeCatalogText(String(p.summary_id)),
+        summary_en: sanitizeCatalogText(String(p.summary_en)),
+        deliverables_id: Array.isArray(p.deliverables_id)
+          ? p.deliverables_id.map((d: unknown) => sanitizeCatalogText(String(d)))
+          : [],
+        deliverables_en: Array.isArray(p.deliverables_en)
+          ? p.deliverables_en.map((d: unknown) => sanitizeCatalogText(String(d)))
+          : [],
         base_price: Number(p.base_price),
         base_days: Number(p.base_days),
         is_monthly: Boolean(p.is_monthly),
         rush_allowed: Boolean(p.rush_allowed),
         image_path: p.image_path ? String(p.image_path) : `/images/packages/${p.slug}.webp`,
-        image_alt_id: p.image_alt_id ? String(p.image_alt_id) : String(p.name_id),
-        image_alt_en: p.image_alt_en ? String(p.image_alt_en) : String(p.name_en),
+        image_alt_id: p.image_alt_id
+          ? sanitizeCatalogText(String(p.image_alt_id))
+          : sanitizeCatalogText(String(p.name_id)),
+        image_alt_en: p.image_alt_en
+          ? sanitizeCatalogText(String(p.image_alt_en))
+          : sanitizeCatalogText(String(p.name_en)),
         sort_order: Number(p.sort_order ?? 0),
         steps,
         allowedAddonSlugs,
@@ -129,10 +148,10 @@ async function fetchCatalogUncached(): Promise<CatalogBundle> {
     const addons: FullAddonRecord[] = (addonsData || []).map((a) => ({
       id: String(a.id),
       slug: String(a.slug),
-      name_id: String(a.name_id),
-      name_en: String(a.name_en),
-      description_id: String(a.description_id ?? ""),
-      description_en: String(a.description_en ?? ""),
+      name_id: sanitizeCatalogText(String(a.name_id)),
+      name_en: sanitizeCatalogText(String(a.name_en)),
+      description_id: sanitizeCatalogText(String(a.description_id ?? "")),
+      description_en: sanitizeCatalogText(String(a.description_en ?? "")),
       price: Number(a.price),
       extra_days: Number(a.extra_days ?? 0),
       target_step_key: String(a.target_step_key ?? "build"),
@@ -143,8 +162,8 @@ async function fetchCatalogUncached(): Promise<CatalogBundle> {
       return {
         id: String(q.id),
         sort_order: Number(q.sort_order),
-        text_id: String(q.text_id),
-        text_en: String(q.text_en),
+        text_id: sanitizeCatalogText(String(q.text_id)),
+        text_en: sanitizeCatalogText(String(q.text_en)),
         options: qOpts.map((o) => {
           const wRows = (weightsData || []).filter((w) => w.option_id === o.id);
           const weights: Record<string, number> = {};
@@ -153,8 +172,8 @@ async function fetchCatalogUncached(): Promise<CatalogBundle> {
           }
           return {
             id: String(o.id),
-            label_id: String(o.label_id),
-            label_en: String(o.label_en),
+            label_id: sanitizeCatalogText(String(o.label_id)),
+            label_en: sanitizeCatalogText(String(o.label_en)),
             sort_order: Number(o.sort_order),
             budget_max: o.budget_max === null ? null : Number(o.budget_max),
             days_max: o.days_max === null ? null : Number(o.days_max),

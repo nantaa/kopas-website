@@ -1,12 +1,35 @@
-export function BrandHorizonDivider() {
+export function BrandHorizonDivider({ label }: { label?: string }) {
   return (
     <div
-      aria-hidden="true"
-      className="mx-auto flex items-center justify-center gap-3 py-1"
+      data-testid="brand-horizon-crest"
+      aria-hidden={!label}
+      className="mx-auto flex max-w-[1120px] items-center gap-4 px-4 py-4 md:px-6"
     >
-      <span className="h-1.5 w-10 rounded-full bg-[var(--color-cta)]" />
-      <span className="h-2.5 w-2.5 rounded-full bg-[var(--color-ink)]" />
-      <span className="h-1.5 w-10 rounded-full bg-[var(--color-cta)]" />
+      <span
+        aria-hidden="true"
+        className="h-px flex-1 bg-gradient-to-r from-transparent via-[var(--color-border-strong)] to-[var(--color-ink)]/35"
+      />
+      <div className="inline-flex items-center gap-2.5 rounded-full border border-[var(--color-border-strong)] bg-[var(--color-bg)] px-3.5 py-1.5 shadow-[0_1px_2px_rgba(23,37,54,0.05)]">
+        <svg width="14" height="14" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <path d="M12 12H48L12 48V12Z" fill="#172536" />
+          <path d="M52 16V52H16L52 16Z" fill="#BD3E22" />
+        </svg>
+        {label ? (
+          <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--color-ink)]">
+            {label}
+          </span>
+        ) : (
+          <span aria-hidden="true" className="inline-flex items-center gap-1">
+            <span className="h-1.5 w-3 rounded-full bg-[var(--color-cta)]" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-ink)]" />
+            <span className="h-1.5 w-3 rounded-full bg-[var(--color-terracotta)]" />
+          </span>
+        )}
+      </div>
+      <span
+        aria-hidden="true"
+        className="h-px flex-1 bg-gradient-to-l from-transparent via-[var(--color-border-strong)] to-[var(--color-ink)]/35"
+      />
     </div>
   );
 }
@@ -52,4 +75,3 @@ export default function BrandGeometry() {
     </div>
   );
 }
-
