@@ -1,0 +1,150 @@
+{
+  "brand": {
+    "name": "Kode Pagi Studio",
+    "tagline": "Studio web, aplikasi, dan brand dengan harga tetap serta jadwal transparan.",
+    "skipToContent": "Lewati ke konten utama"
+  },
+  "nav": {
+    "packages": "Paket",
+    "finder": "Cari paket saya",
+    "quote": "Buat penawaran",
+    "menu": "Menu",
+    "languageLabel": "Ganti bahasa ke English"
+  },
+  "hero": {
+    "headline": "Website, brand, dan aplikasi, harga jelas dari awal.",
+    "subheadline": "Pilih paket web, identitas brand, hingga sistem ERP atau SaaS. Cek estimasi lalu pesan via WhatsApp.",
+    "primaryCta": "Buat penawaran",
+    "secondaryLink": "Cari paket saya",
+    "secondaryPrompt": "Belum yakin?"
+  },
+  "home": {
+    "packagesTitle": "Sembilan paket dengan harga tetap",
+    "packagesSubtitle": "Dari landing page dan brand kit hingga sistem ERP, aplikasi produktivitas tim, dan platform SaaS kustom.",
+    "howTitle": "Cara kerjanya",
+    "step1Title": "Pilih paket",
+    "step1Body": "Tentukan layanan web, identitas, atau optimasi yang paling sesuai.",
+    "step2Title": "Cek harga dan waktunya",
+    "step2Body": "Tambah opsi tambahan atau mode kilat dan lihat jadwal seketika.",
+    "step3Title": "Kirim lewat WhatsApp",
+    "step3Body": "Simpan tautan penawaran lalu kirim ringkasannya tanpa akun.",
+    "afterTitle": "Setelah Anda mengirim pesan",
+    "after1": "Kami mengonfirmasi ketersediaan slot di jadwal kerja.",
+    "after2": "Anda mengirim brief singkat dan materi usaha.",
+    "after3": "Proyek berjalan bertahap sesuai jadwal yang disepakati.",
+    "faqTitle": "Pertanyaan umum",
+    "faq": [
+      {
+        "q": "Apa saja yang termasuk dalam paket?",
+        "a": "Setiap paket mencakup daftar hasil kerja tertulis, tata letak responsif, dan serah terima sesuai jadwal."
+      },
+      {
+        "q": "Bagaimana harga ditentukan?",
+        "a": "Harga dasar bersifat tetap per paket, ditambah biaya opsi tambahan atau layanan kilat jika dipilih."
+      },
+      {
+        "q": "Berapa lama estimasi pengerjaan proyek?",
+        "a": "Estimasi pengerjaan dihitung otomatis dari jumlah hari tiap langkah di jadwal paket dan tambahan Anda."
+      },
+      {
+        "q": "Apa pengaruh mode kilat terhadap proyek?",
+        "a": "Mode kilat menargetkan waktu sekitar 70 persen dari jadwal standar dengan tambahan biaya 25 persen."
+      },
+      {
+        "q": "Apa yang terjadi setelah saya mengirim pesan WhatsApp?",
+        "a": "Pesan berisi tautan penawaran tersimpan. Tim kami mengulas kebutuhan lalu menjadwalkan langkah brief."
+      },
+      {
+        "q": "Bagaimana sistem pembayaran dan revisinya?",
+        "a": "Proyek dimulai dengan uang muka 50 persen setelah brief disepakati, pelunasan saat serah terima, serta revisi terjadwal di tiap tahap."
+      }
+    ]
+  },
+  "packages": {
+    "title": "Semua paket",
+    "subtitle": "Dikelompokkan berdasarkan fokus layanan tanpa filter rumit.",
+    "perMonth": "per bulan",
+    "days": "{n} hari",
+    "deliverables": "Yang Anda dapatkan",
+    "schedule": "Jadwal pengerjaan ({n} hari)",
+    "onboarding": "Penyiapan layanan awal",
+    "buildQuote": "Buat penawaran",
+    "empty": "Belum ada paket yang tersedia saat ini.",
+    "rushTag": "Tersedia mode kilat",
+    "standardOnly": "Jadwal tetap bulanan"
+  },
+  "quote": {
+    "title": "Susun penawaran Anda",
+    "stepPackage": "1. Paket",
+    "stepAddons": "2. Tambahan (opsional)",
+    "stepDelivery": "3. Estimasi pengerjaan",
+    "standard": "Standar",
+    "rush": "Kilat",
+    "rushDelta": "+{price} · {days} hari lebih cepat",
+    "addonDelta": "+{price} · +{days} hari",
+    "addonRemoved": "Dihapus: {name} (tidak tersedia untuk paket ini)",
+    "summaryTitle": "Penawaran Anda",
+    "estimatedTotal": "Perkiraan total",
+    "deliveryTime": "Estimasi pengerjaan",
+    "seeSchedule": "Lihat jadwal",
+    "hideSchedule": "Tutup jadwal",
+    "sendWhatsApp": "Kirim lewat WhatsApp",
+    "openingWhatsApp": "Membuka WhatsApp…",
+    "copyLink": "Salin tautan penawaran",
+    "linkCopied": "Tautan disalin",
+    "saveError": "Penawaran gagal disimpan. Coba lagi.",
+    "priceUpdated": "Harga diperbarui. Cek total terbaru.",
+    "monthlyLabel": "Tagihan bulan pertama"
+  },
+  "finder": {
+    "title": "Cari paket yang cocok",
+    "progress": "Pertanyaan {n} dari 3",
+    "back": "Kembali",
+    "bestMatch": "Pilihan paling cocok",
+    "alternative": "Alternatif lain",
+    "answersLabel": "Jawaban Anda",
+    "startQuote": "Mulai penawaran dengan paket ini",
+    "seeOther": "Lihat paket lain",
+    "customFallback": "Hubungi kami untuk penawaran khusus"
+  },
+  "shared": {
+    "quoteLabel": "Penawaran {code}",
+    "validUntil": "Berlaku hingga {date}",
+    "expiredNotice": "Penawaran ini sudah kedaluwarsa.",
+    "rebuildButton": "Buat ulang dengan harga terbaru",
+    "buildNew": "Buat penawaran baru",
+    "notFound": "Penawaran tidak ditemukan"
+  },
+  "consent": {
+    "text": "Kami menghitung kunjungan untuk memperbaiki situs ini. Tanpa data pribadi.",
+    "accept": "Setuju",
+    "decline": "Tolak",
+    "settings": "Pengaturan privasi"
+  },
+  "footer": {
+    "packages": "Paket",
+    "legal": "Ketentuan dan privasi",
+    "privacy": "Pengaturan privasi",
+    "email": "Email",
+    "instagram": "Instagram @rfrynnt",
+    "whatsapp": "WhatsApp"
+  },
+  "legal": {
+    "title": "Ketentuan layanan dan privasi",
+    "scopeSectionTitle": "Ruang lingkup harga tetap",
+    "scopeSectionBody": "Harga paket mencakup fitur tertulis dan berlaku 14 hari sejak tautan penawaran diterbitkan. Modul integrasi atau kebutuhan ERP dan SaaS tambahan disepakati di tahap brief.",
+    "privacySectionTitle": "Data yang kami simpan dan tidak kami simpan",
+    "stored": "Kami menyimpan ID sesi acak di browser setelah Anda menyetujui pelacakan dan peristiwa halaman anonim selama 90 hari.",
+    "notStored": "Kami tidak menyimpan nama, nomor telepon, email, alamat IP, atau teks bebas di log peristiwa.",
+    "why": "Data kunjungan membantu mengukur halaman paket mana yang mudah dipahami.",
+    "withdraw": "Jika Anda mencabut persetujuan, kami menghentikan pelacakan dan menghapus ID sesi lokal Anda. Peristiwa anonim lampau tidak dapat dihubungkan ke individu.",
+    "quotesNote": "Penawaran tersimpan hanya memuat paket, tambahan, total, dan kode acak tanpa data pribadi."
+  },
+  "errors": {
+    "notFound": "Halaman tidak ditemukan",
+    "generic": "Terjadi kendala saat memuat data.",
+    "tryAgain": "Coba lagi",
+    "backHome": "Kembali ke beranda"
+  }
+}
+

@@ -1,0 +1,178 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { getTranslations } from "next-intl/server";
+import { ArrowRight, ChevronDown } from "lucide-react";
+import { getCatalog } from "@/lib/catalog";
+import PackageCard from "@/components/catalog/PackageCard";
+import BrandGeometry, { BrandHorizonDivider } from "@/components/hero/BrandGeometry";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const isId = locale === "id";
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://kodepagistudio.com";
+
+  return {
+    title: isId
+      ? "Kode Pagi Studio — Website, Brand, ERP & SaaS Harga Tetap"
+      : "Kode Pagi Studio — Fixed-Price Websites, Brands & SaaS",
+    alternates: {
+      canonical: `${siteUrl}/${locale}`,
+      languages: { id: `${siteUrl}/id`, en: `${siteUrl}/en` },
+    },
+  };
+}
+
+export default async function HomePage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  const typedLocale = locale === "en" ? "en" : "id";
+  const t = await getTranslations();
+  const catalog = await getCatalog();
+  const faqItems = t.raw("home.faq") as { q: string; a: string }[];
+
+  return (
+    <>
+      {/* 1. Hero — Warm Cream 60% field + Brand Triad + Sunrise Orange 10% primary CTA */}
+      <section className="border-b border-[var(--color-border)] bg-[var(--color-bg-warm)]">
+        <div className="mx-auto max-w-[1120px] px-4 py-14 sm:py-20 md:px-6">
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-[1.2fr_0.8fr] md:items-center">
+            <div className="max-w-2xl space-y-6">
+              <h1 className="font-display text-[clamp(2.25rem,5vw,3.15rem)] font-bold leading-[1.1] text-[var(--color-ink)]">
+                {t("hero.headline")}
+              </h1>
+              <p className="max-w-[60ch] text-base sm:text-lg text-[var(--color-ink-muted)] leading-relaxed">
+                {t("hero.subheadline")}
+              </p>
+              <div className="flex flex-wrap items-center gap-5 pt-2">
+                <Link href={`/${typedLocale}/quote`} className="btn-primary text-sm">
+                  {t("hero.primaryCta")}
+                </Link>
+                <Link
+                  href={`/${typedLocale}/finder`}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-bold text-[var(--color-blue-warm)] hover:underline"
+                >
+                  <span>{t("hero.secondaryLink")}</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+
+            <BrandGeometry />
+          </div>
+        </div>
+      </section>
+
+      {/* 2. Packages (9 fixed-price cards including App/SaaS tiers) */}
+      <section className="mx-auto max-w-[1120px] px-4 py-12 sm:py-16 md:px-6 space-y-8">
+        <div className="space-y-2 max-w-[65ch]">
+          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[var(--color-ink)]">
+            {t("home.packagesTitle")}
+          </h2>
+          <p className="text-[var(--color-ink-muted)]">{t("home.packagesSubtitle")}</p>
+        </div>
+
+        {catalog.packages.length === 0 ? (
+          <p className="rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 text-sm text-[var(--color-ink-muted)]">
+            {t("packages.empty")}
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {catalog.packages.map((pkg, idx) => (
+              <PackageCard
+                key={pkg.slug}
+                pkg={pkg}
+                locale={typedLocale}
+                perMonthLabel={t("packages.perMonth")}
+                priorityImage={idx < 3}
+                cardIndex={idx}
+              />
+            ))}
+          </div>
+        )}
+      </section>
+
+      <BrandHorizonDivider />
+
+      {/* 3. How It Works & What Happens After */}
+      <section className="border-y border-[var(--color-border)] bg-[var(--color-surface)]">
+        <div className="mx-auto max-w-[1120px] px-4 py-12 sm:py-16 md:px-6 grid grid-cols-1 gap-10 lg:grid-cols-2">
+          <div className="space-y-5">
+            <h2 className="font-display text-2xl font-bold text-[var(--color-ink)]">
+              {t("home.howTitle")}
+            </h2>
+            <ol className="space-y-4">
+              {[1, 2, 3].map((step) => (
+                <li key={step} className="flex items-start gap-3.5">
+                  <span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[var(--color-ink)] bg-[var(--color-bg-warm)] font-display text-sm font-bold text-[var(--color-ink)]">
+                    {step}
+                  </span>
+                  <div className="space-y-0.5 max-w-[60ch]">
+                    <p className="font-display font-bold text-[var(--color-ink)]">
+                      {t(`home.step${step}Title`)}
+                    </p>
+                    <p className="text-sm text-[var(--color-ink-muted)]">
+                      {t(`home.step${step}Body`)}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          <div className="space-y-5">
+            <h2 className="font-display text-2xl font-bold text-[var(--color-ink)]">
+              {t("home.afterTitle")}
+            </h2>
+            <ol className="space-y-3 rounded-[14px] border border-[var(--color-border-strong)] bg-[var(--color-bg)] p-6 text-sm text-[var(--color-ink)]">
+              <li className="flex gap-3">
+                <span className="font-display font-bold text-[var(--color-blue-link)]">01</span>
+                <span>{t("home.after1")}</span>
+              </li>
+              <li className="flex gap-3">
+                <span className="font-display font-bold text-[var(--color-blue-link)]">02</span>
+                <span>{t("home.after2")}</span>
+              </li>
+              <li className="flex gap-3">
+                <span className="font-display font-bold text-[var(--color-blue-link)]">03</span>
+                <span>{t("home.after3")}</span>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. FAQ (6 questions collapsed via accessible <details>/<summary>, zero headings inside summary) */}
+      <section className="mx-auto max-w-[1120px] px-4 py-12 sm:py-16 md:px-6 space-y-6">
+        <h2 id="faq-heading" className="font-display text-2xl font-bold text-[var(--color-ink)]">
+          {t("home.faqTitle")}
+        </h2>
+
+        <div className="kps-accordion divide-y divide-[var(--color-border)] rounded-[14px] border border-[var(--color-border-strong)] bg-[var(--color-bg)]">
+          {faqItems.slice(0, 6).map((item, idx) => (
+            <details key={idx} className="group px-5 py-1">
+              <summary className="font-display text-base font-bold text-[var(--color-ink)] py-3">
+                <ChevronDown
+                  className="acc-chevron h-4 w-4 text-[var(--color-blue-link)]"
+                  strokeWidth={2}
+                  aria-hidden="true"
+                />
+                <span>{item.q}</span>
+              </summary>
+              <p className="pb-4 pl-6 max-w-[65ch] text-sm text-[var(--color-ink-muted)] leading-relaxed">
+                {item.a}
+              </p>
+            </details>
+          ))}
+        </div>
+      </section>
+    </>
+  );
+}
+

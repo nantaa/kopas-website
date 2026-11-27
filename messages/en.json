@@ -1,0 +1,150 @@
+{
+  "brand": {
+    "name": "Kode Pagi Studio",
+    "tagline": "Fixed-price web, app, and brand studio with transparent schedules.",
+    "skipToContent": "Skip to main content"
+  },
+  "nav": {
+    "packages": "Packages",
+    "finder": "Find my package",
+    "quote": "Build your quote",
+    "menu": "Menu",
+    "languageLabel": "Switch language to Indonesian"
+  },
+  "hero": {
+    "headline": "Websites, brands, and custom apps priced up front.",
+    "subheadline": "Pick a website, brand kit, ERP, productivity tool, or SaaS build, preview delivery days, and order on WhatsApp.",
+    "primaryCta": "Build your quote",
+    "secondaryLink": "Find my package",
+    "secondaryPrompt": "Not sure which one?"
+  },
+  "home": {
+    "packagesTitle": "Nine fixed-price packages",
+    "packagesSubtitle": "From rapid landing pages and brand kits to custom ERP suites, Jira-style trackers, and multi-tenant SaaS.",
+    "howTitle": "How it works",
+    "step1Title": "Pick a package",
+    "step1Body": "Choose the website, brand, or optimization package that fits.",
+    "step2Title": "Check the price and time",
+    "step2Body": "Toggle add-ons or rush speed and watch the schedule update live.",
+    "step3Title": "Send it on WhatsApp",
+    "step3Body": "Save a shareable quote link and open WhatsApp without an account.",
+    "afterTitle": "What happens after you message us",
+    "after1": "We confirm calendar availability for your target schedule.",
+    "after2": "You share a short project brief and core materials.",
+    "after3": "Work progresses step by step along the published schedule.",
+    "faqTitle": "Frequently asked questions",
+    "faq": [
+      {
+        "q": "What is included in a package?",
+        "a": "Each package lists concrete deliverables, responsive implementation, and structured handover steps."
+      },
+      {
+        "q": "How is the price set?",
+        "a": "Each package has a fixed base price plus optional add-ons or rush fee when enabled."
+      },
+      {
+        "q": "How long does a project take?",
+        "a": "Delivery time is computed directly from the sum of schedule steps across your package and add-ons."
+      },
+      {
+        "q": "What does rush delivery change?",
+        "a": "Rush targets roughly 70 percent of the standard days by trimming the longest steps for a 25 percent fee."
+      },
+      {
+        "q": "What happens after I send the WhatsApp message?",
+        "a": "Your message opens with a saved quote link. We review your scope and kick off the brief step."
+      },
+      {
+        "q": "How do payments and revisions work?",
+        "a": "Projects kick off with a 50 percent deposit after brief approval, balance on handover, and structured review checkpoints on every milestone."
+      }
+    ]
+  },
+  "packages": {
+    "title": "All packages",
+    "subtitle": "Grouped by focus category with zero noisy filters.",
+    "perMonth": "per month",
+    "days": "{n, plural, one {# day} other {# days}}",
+    "deliverables": "What you get",
+    "schedule": "Schedule ({n, plural, one {# day} other {# days}})",
+    "onboarding": "Initial service onboarding",
+    "buildQuote": "Build your quote",
+    "empty": "No packages are available right now.",
+    "rushTag": "Rush option available",
+    "standardOnly": "Fixed monthly schedule"
+  },
+  "quote": {
+    "title": "Build your quote",
+    "stepPackage": "1. Package",
+    "stepAddons": "2. Add-ons (optional)",
+    "stepDelivery": "3. Delivery",
+    "standard": "Standard",
+    "rush": "Rush",
+    "rushDelta": "+{price} · {days, plural, one {# day} other {# days}} faster",
+    "addonDelta": "+{price} · +{days, plural, one {# day} other {# days}}",
+    "addonRemoved": "Removed: {name} (not available for this package)",
+    "summaryTitle": "Your quote",
+    "estimatedTotal": "Estimated total",
+    "deliveryTime": "Delivery time",
+    "seeSchedule": "See the schedule",
+    "hideSchedule": "Hide the schedule",
+    "sendWhatsApp": "Send via WhatsApp",
+    "openingWhatsApp": "Opening WhatsApp…",
+    "copyLink": "Copy quote link",
+    "linkCopied": "Link copied",
+    "saveError": "Could not save the quote. Try again.",
+    "priceUpdated": "Prices were updated. Check the new total.",
+    "monthlyLabel": "First month amount"
+  },
+  "finder": {
+    "title": "Find my package",
+    "progress": "Question {n} of 3",
+    "back": "Back",
+    "bestMatch": "Best match",
+    "alternative": "Alternative match",
+    "answersLabel": "Your answers",
+    "startQuote": "Start a quote with this package",
+    "seeOther": "See other packages",
+    "customFallback": "Talk to us for a custom quote"
+  },
+  "shared": {
+    "quoteLabel": "Quote {code}",
+    "validUntil": "Valid until {date}",
+    "expiredNotice": "This quote has expired.",
+    "rebuildButton": "Rebuild with current prices",
+    "buildNew": "Build a new quote",
+    "notFound": "Quote not found"
+  },
+  "consent": {
+    "text": "We count visits to improve this site. No personal data.",
+    "accept": "Accept",
+    "decline": "Decline",
+    "settings": "Privacy settings"
+  },
+  "footer": {
+    "packages": "Packages",
+    "legal": "Terms and privacy",
+    "privacy": "Privacy settings",
+    "email": "Email",
+    "instagram": "Instagram @rfrynnt",
+    "whatsapp": "WhatsApp"
+  },
+  "legal": {
+    "title": "Service terms and privacy",
+    "scopeSectionTitle": "Fixed-scope pricing and quotes",
+    "scopeSectionBody": "Published package prices cover listed deliverables and saved quote links remain valid for 14 days. Extra custom ERP integrations or SaaS modules are scoped during kickoff.",
+    "privacySectionTitle": "What we store and never store",
+    "stored": "We store a random session ID in your browser after you accept tracking, plus anonymous page events for 90 days.",
+    "notStored": "We never store your name, phone number, email, IP address, or free text in event logs.",
+    "why": "Visit counts help us understand which packages and steps are easiest to follow.",
+    "withdraw": "If you withdraw consent, tracking stops immediately and your local session ID is deleted. Past anonymous events cannot be linked back to a person.",
+    "quotesNote": "Saved quotes store only selected packages, add-ons, totals, and a random code without personal data."
+  },
+  "errors": {
+    "notFound": "Page not found",
+    "generic": "Something went wrong while loading this view.",
+    "tryAgain": "Try again",
+    "backHome": "Back to home"
+  }
+}
+
