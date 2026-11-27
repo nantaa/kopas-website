@@ -9,6 +9,10 @@ import ConsentBanner from "@/components/analytics/ConsentBanner";
 import SiteFooter from "@/components/layout/SiteFooter";
 import HeroScopeBlueprint from "@/components/hero/HeroScopeBlueprint";
 import TimelineBar from "@/components/timeline/TimelineBar";
+import QuotationDocument from "@/components/quote/QuotationDocument";
+import { detectBrandLogoPaths } from "@/lib/brand-asset";
+import { buildQuotationViewModel } from "@/lib/quotation-document";
+import { buildQuote } from "@/lib/pricing";
 import { ConsentProvider } from "@/components/analytics/ConsentProvider";
 
 vi.mock("next/navigation", () => ({
@@ -191,6 +195,45 @@ describe("QuoteBuilder & FinderStepper UI Components", () => {
 
     const cta = panel.getByRole("link", { name: /Customize this Quote/i });
     expect(cta).toHaveAttribute("href", "/en/quote?pkg=landing-page&rush=1");
+  });
+
+  it("detectBrandLogoPaths returns all logo variants including compressed logomarkPdf", () => {
+    const paths = detectBrandLogoPaths();
+    expect(paths.logomark).toBe("/kode_pagi_studio_logomark.png");
+    expect(paths.logotype).toBe("/kode_pagi_studio_logotype.png");
+    expect(paths.transparent).toBe("/kode_pagi_studio_transparent.png");
+    expect(paths.logomarkPdf).toBe("/brand/logomark-pdf.png");
+  });
+
+  it("SiteFooter renders lazy-loaded logotype image when logotypeSrc is provided", () => {
+    renderWithIntl(
+      <SiteFooter locale="en" logotypeSrc="/kode_pagi_studio_logotype.png" />
+    );
+    const img = screen.getByRole("img", { name: /Kode Pagi Studio/i });
+    expect(img).toHaveAttribute("loading", "lazy");
+  });
+
+  it("QuotationDocument renders compressed studio logomark image with lazy loading", () => {
+    const erp = FALLBACK_PACKAGES.find((p) => p.slug === "erp-system")!;
+    const quote = buildQuote(erp, [], "standard");
+    const vm = buildQuotationViewModel({
+      locale: "en",
+      quoteCode: "TEST1234",
+      pkg: erp,
+      addons: [],
+      quote,
+      recipient: {
+        clientName: "Acme Corp",
+        companyName: "",
+        projectNote: "",
+        paymentTerm: "dp_50_50",
+      },
+    });
+    render(<QuotationDocument vm={vm} />);
+    const logos = screen.getAllByAltText("Kode Pagi Studio");
+    expect(logos.length).toBeGreaterThan(0);
+    expect(logos[0]).toHaveAttribute("src", "/brand/logomark-pdf.png");
+    expect(logos[0]).toHaveAttribute("loading", "lazy");
   });
 });
 

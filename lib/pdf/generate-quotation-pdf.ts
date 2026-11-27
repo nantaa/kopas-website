@@ -31,11 +31,14 @@ export async function generateQuotationPdfBytes(
   ]);
   const fontkit = fontkitMod.default ?? fontkitMod;
 
-  const [displayBytes, bodyRegBytes, bodySemiBytes, bodyBoldBytes] = await Promise.all([
+  const [displayBytes, bodyRegBytes, bodySemiBytes, bodyBoldBytes, logoPngBytes] = await Promise.all([
     fetch("/fonts/SpaceGrotesk-Bold.ttf").then((r) => r.arrayBuffer()),
     fetch("/fonts/PlusJakartaSans-Regular.ttf").then((r) => r.arrayBuffer()),
     fetch("/fonts/PlusJakartaSans-SemiBold.ttf").then((r) => r.arrayBuffer()),
     fetch("/fonts/PlusJakartaSans-Bold.ttf").then((r) => r.arrayBuffer()),
+    fetch("/brand/logomark-pdf.png")
+      .then((r) => (r.ok ? r.arrayBuffer() : null))
+      .catch(() => null),
   ]);
 
   const doc = await PDFDocument.create();
@@ -45,6 +48,7 @@ export async function generateQuotationPdfBytes(
   const fontRegular = await doc.embedFont(bodyRegBytes);
   const fontSemi = await doc.embedFont(bodySemiBytes);
   const fontBold = await doc.embedFont(bodyBoldBytes);
+  const logoImage = logoPngBytes ? await doc.embedPng(logoPngBytes) : null;
 
   const ink = rgb(23 / 255, 37 / 255, 54 / 255); // #172536
   const muted = rgb(87 / 255, 91 / 255, 97 / 255); // #575B61
@@ -81,28 +85,37 @@ export async function generateQuotationPdfBytes(
       rotate: degrees(90),
     });
 
-    // Top-right crisp vector diagonal-split emblem (logo.svg replica)
-    const lx = rightX - 24;
+    // Top-right studio logomark (compressed PNG, fallback to vector split emblem)
+    const lx = rightX - 26;
     const ly = H - 56;
-    page.drawRectangle({
-      x: lx,
-      y: ly,
-      width: 24,
-      height: 24,
-      color: softSlate,
-      borderColor: lineGray,
-      borderWidth: 0.5,
-    });
-    page.drawSvgPath("M 0 0 L 20 0 L 0 20 Z", {
-      x: lx + 2,
-      y: ly + 22,
-      color: ink,
-    });
-    page.drawSvgPath("M 20 20 L 20 2 L 2 20 Z", {
-      x: lx + 2,
-      y: ly + 22,
-      color: terracotta,
-    });
+    if (logoImage) {
+      page.drawImage(logoImage, {
+        x: lx,
+        y: ly,
+        width: 26,
+        height: 24,
+      });
+    } else {
+      page.drawRectangle({
+        x: lx,
+        y: ly,
+        width: 24,
+        height: 24,
+        color: softSlate,
+        borderColor: lineGray,
+        borderWidth: 0.5,
+      });
+      page.drawSvgPath("M 0 0 L 20 0 L 0 20 Z", {
+        x: lx + 2,
+        y: ly + 22,
+        color: ink,
+      });
+      page.drawSvgPath("M 20 20 L 20 2 L 2 20 Z", {
+        x: lx + 2,
+        y: ly + 22,
+        color: terracotta,
+      });
+    }
   };
 
   // ==================== PAGE 1 ====================

@@ -3,7 +3,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
-import { detectBrandLogoPath } from "@/lib/brand-asset";
+import { detectBrandLogoPaths } from "@/lib/brand-asset";
 import { ConsentProvider } from "@/components/analytics/ConsentProvider";
 import ConsentBanner from "@/components/analytics/ConsentBanner";
 import Tracker from "@/components/analytics/Tracker";
@@ -29,18 +29,18 @@ export default async function LocaleLayout({
   const typedLocale = locale as "id" | "en";
   setRequestLocale(typedLocale);
   const messages = await getMessages();
-  const logoSrc = detectBrandLogoPath();
+  const logoPaths = detectBrandLogoPaths();
 
   return (
     <NextIntlClientProvider locale={typedLocale} messages={messages}>
       <ConsentProvider>
         <div lang={typedLocale} className="flex min-h-screen flex-col">
-          <SiteHeader locale={typedLocale} logoSrc={logoSrc} />
+          <SiteHeader locale={typedLocale} logoSrc={logoPaths.logomark} />
           <Tracker locale={typedLocale} />
           <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
             {children}
           </main>
-          <SiteFooter locale={typedLocale} />
+          <SiteFooter locale={typedLocale} logotypeSrc={logoPaths.logotype} />
           <ConsentBanner />
         </div>
       </ConsentProvider>

@@ -45,15 +45,15 @@ export default function QuotationDocument({ vm }: { vm: QuotationViewModel }) {
                 <p>+62 878-7374-5650 · @rfrynnt</p>
                 <p>kodepagistudio.com</p>
               </div>
-              <div
-                aria-hidden="true"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border border-[var(--color-border)] bg-[#F5F6F7]"
-              >
-                <svg width="20" height="20" viewBox="0 0 64 64" fill="none">
-                  <path d="M12 12H48L12 48V12Z" fill="#172536" />
-                  <path d="M52 16V52H16L52 16Z" fill="#BD3E22" />
-                </svg>
-              </div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/brand/logomark-pdf.png"
+                alt="Kode Pagi Studio"
+                width={36}
+                height={33}
+                loading="lazy"
+                className="h-9 w-auto shrink-0 rounded-[6px] object-contain"
+              />
             </div>
           </header>
 

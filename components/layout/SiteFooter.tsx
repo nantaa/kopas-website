@@ -1,18 +1,36 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useConsent } from "@/components/analytics/ConsentProvider";
 
-export default function SiteFooter({ locale }: { locale: "id" | "en" }) {
+interface SiteFooterProps {
+  locale: "id" | "en";
+  logotypeSrc?: string | null;
+}
+
+export default function SiteFooter({ locale, logotypeSrc = null }: SiteFooterProps) {
   const t = useTranslations();
   const { openSettings } = useConsent();
 
   return (
     <footer className="no-print border-t border-[var(--color-border)] bg-[var(--color-surface)]">
       <div className="mx-auto flex max-w-[1120px] flex-col gap-4 px-4 py-8 text-sm md:flex-row md:items-center md:justify-between md:px-6">
-        <div className="space-y-1">
-          <p className="font-display font-bold text-[var(--color-ink)]">{t("brand.name")}</p>
+        <div className="space-y-1.5">
+          {logotypeSrc ? (
+            <Image
+              src={logotypeSrc}
+              alt={t("brand.name")}
+              width={160}
+              height={45}
+              loading="lazy"
+              sizes="160px"
+              className="h-9 w-auto object-contain"
+            />
+          ) : (
+            <p className="font-display font-bold text-[var(--color-ink)]">{t("brand.name")}</p>
+          )}
           <p className="text-[var(--color-ink-muted)]">{t("brand.tagline")}</p>
         </div>
 
