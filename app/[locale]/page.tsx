@@ -4,7 +4,8 @@ import { getTranslations } from "next-intl/server";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { getCatalog } from "@/lib/catalog";
 import PackageCard from "@/components/catalog/PackageCard";
-import BrandGeometry, { BrandHorizonDivider } from "@/components/hero/BrandGeometry";
+import HeroScopeBlueprint from "@/components/hero/HeroScopeBlueprint";
+import { BrandHorizonDivider } from "@/components/hero/BrandGeometry";
 
 export async function generateMetadata({
   params,
@@ -39,17 +40,43 @@ export default async function HomePage({
 
   return (
     <>
-      {/* 1. Hero — Warm Cream 60% field + Brand Triad + Sunrise Orange 10% primary CTA */}
+      {/* 1. Hero — Warm Cream 60% field + Live Scope Blueprint + Sunrise Orange CTA */}
       <section className="border-b border-[var(--color-border)] bg-[var(--color-bg-warm)]">
-        <div className="mx-auto max-w-[1120px] px-4 py-14 sm:py-20 md:px-6">
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-[1.2fr_0.8fr] md:items-center">
-            <div className="max-w-2xl space-y-6">
-              <h1 className="font-display text-[clamp(2.25rem,5vw,3.15rem)] font-bold leading-[1.1] text-[var(--color-ink)]">
+        <div className="mx-auto max-w-[1120px] px-4 py-10 sm:py-16 md:px-6">
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-[1.06fr_0.94fr] md:items-center">
+            <div className="max-w-xl space-y-5">
+              <h1 className="font-display text-[clamp(2.35rem,4.4vw,3.55rem)] font-bold leading-[1.03] text-[var(--color-ink)]">
                 {t("hero.headline")}
               </h1>
-              <p className="max-w-[60ch] text-base sm:text-lg text-[var(--color-ink-muted)] leading-relaxed">
+              <p className="max-w-[52ch] text-base sm:text-lg text-[var(--color-ink)] leading-relaxed">
                 {t("hero.subheadline")}
               </p>
+
+              {/* Inline 3-Mark Studio Guarantee Strip */}
+              <ul className="grid grid-cols-1 gap-2 pt-1 text-xs font-semibold text-[var(--color-ink)] sm:grid-cols-3">
+                <li className="flex items-center gap-2">
+                  <svg width="16" height="16" viewBox="0 0 64 64" fill="none" aria-hidden="true" className="shrink-0">
+                    <path d="M12 12H48L12 48V12Z" fill="#172536" />
+                    <path d="M52 16V52H16L52 16Z" fill="#BD3E22" />
+                  </svg>
+                  <span>{t("hero.guarantees.fixed")}</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <svg width="20" height="16" viewBox="0 0 64 48" fill="none" aria-hidden="true" className="shrink-0">
+                    <rect x="6" y="21" width="16" height="6" rx="2" fill="#FD9653" />
+                    <circle cx="32" cy="24" r="5" fill="#172536" />
+                    <rect x="42" y="21" width="16" height="6" rx="2" fill="#FD9653" />
+                  </svg>
+                  <span>{t("hero.guarantees.schedule")}</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <svg width="16" height="16" viewBox="0 0 64 64" fill="none" aria-hidden="true" className="shrink-0">
+                    <path d="M32 6C33.4 20.5 43.5 30.6 58 32C43.5 33.4 33.4 43.5 32 58C30.6 43.5 20.5 33.4 6 32C20.5 30.6 30.6 20.5 32 6Z" fill="#575B61" />
+                  </svg>
+                  <span>{t("hero.guarantees.rush")}</span>
+                </li>
+              </ul>
+
               <div className="flex flex-wrap items-center gap-5 pt-2">
                 <Link href={`/${typedLocale}/quote`} className="btn-primary text-sm">
                   {t("hero.primaryCta")}
@@ -64,7 +91,7 @@ export default async function HomePage({
               </div>
             </div>
 
-            <BrandGeometry />
+            <HeroScopeBlueprint locale={typedLocale} packages={catalog.packages} />
           </div>
         </div>
       </section>

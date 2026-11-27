@@ -7,7 +7,13 @@ test.describe("Kode Pagi Studio Storefront E2E & A11y", () => {
   }) => {
     await page.goto("/id");
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
-      "Website, brand, dan aplikasi, harga jelas dari awal."
+      "Web, brand, dan SaaS. Harga pasti."
+    );
+    await expect(page.getByRole("tablist")).toBeVisible();
+    await page.getByRole("tab", { name: /Landing Page/i }).click();
+    await expect(page.getByRole("link", { name: /Sesuaikan Penawaran/i })).toHaveAttribute(
+      "href",
+      "/id/quote?pkg=landing-page&rush=0"
     );
     await expect(page.locator("body")).not.toContainText(/fiktif|toko demo|\[DEMO\]/i);
     await expect(page.getByRole("link", { name: /Sistem ERP Kustom|Custom ERP System/i })).toBeVisible();

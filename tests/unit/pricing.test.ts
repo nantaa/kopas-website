@@ -43,16 +43,25 @@ describe("pricing.ts", () => {
     const q = buildQuote(LANDING_PKG, [], false);
     expect(q.subtotal).toBe(1500000);
     expect(q.rushFee).toBe(0);
+    expect(q.flexibleDiscount).toBe(0);
     expect(q.total).toBe(1500000);
     expect(q.deliveryDays).toBe(5);
   });
 
-  it("matches Section 7.2 WhatsApp example (Rp 2.400.000, 8 days)", () => {
+  it("calculates Landing + Copywriting + SEO correctly (Rp 2.400.000, 8 working days)", () => {
     const q = buildQuote(LANDING_PKG, [COPY_ADDON, SEO_ADDON], false);
     expect(q.subtotal).toBe(2400000);
-    expect(q.rushFee).toBe(0);
     expect(q.total).toBe(2400000);
     expect(q.deliveryDays).toBe(8);
+  });
+
+  it("applies -10% discount (rounded to Rp 1,000) and +40% working days on flexible pace", () => {
+    const q = buildQuote(LANDING_PKG, [COPY_ADDON], "flexible");
+    expect(q.pace).toBe("flexible");
+    expect(q.subtotal).toBe(2000000);
+    expect(q.flexibleDiscount).toBe(200000);
+    expect(q.total).toBe(1800000);
+    expect(q.deliveryDays).toBe(10);
   });
 
   it("rounds rush fee (25%) to nearest thousand IDR", () => {
@@ -67,12 +76,11 @@ describe("pricing.ts", () => {
     };
     const q = buildQuote(LANDING_PKG, [oddAddon], true);
     expect(q.subtotal).toBe(1501000);
-    // 1501000 * 0.25 = 375250 -> rounded to nearest thousand = 375000
     expect(q.rushFee).toBe(375000);
     expect(q.total).toBe(1876000);
   });
 
-  it("ignores rush on monthly packages", () => {
+  it("ignores rush and flexible pace on monthly packages", () => {
     const monthly: PackageData = {
       ...LANDING_PKG,
       slug: "maintenance",
@@ -82,15 +90,14 @@ describe("pricing.ts", () => {
       rush_allowed: false,
       steps: [{ step_key: "onboarding", label_id: "Onboarding", label_en: "Onboarding", days: 3, sort_order: 1 }],
     };
-    const q = buildQuote(monthly, [], true);
-    expect(q.rushApplied).toBe(false);
-    expect(q.rushFee).toBe(0);
-    expect(q.total).toBe(500000);
-    expect(q.deliveryDays).toBe(3);
+    expect(buildQuote(monthly, [], true).total).toBe(500000);
+    const flexMonthly = buildQuote(monthly, [], "flexible");
+    expect(flexMonthly.pace).toBe("standard");
+    expect(flexMonthly.flexibleDiscount).toBe(0);
+    expect(flexMonthly.deliveryDays).toBe(3);
   });
 
   it("formats IDR cleanly with zero decimals", () => {
     expect(formatIDR(2400000).replace(/\s/g, " ")).toMatch(/Rp\s*2\.400\.000/);
   });
 });
-

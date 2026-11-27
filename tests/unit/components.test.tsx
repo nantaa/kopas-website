@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, cleanup, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import enMessages from "@/messages/en.json";
 import { FALLBACK_ADDONS, FALLBACK_FINDER_QUESTIONS, FALLBACK_PACKAGES } from "@/lib/fallback-catalog";
@@ -7,6 +7,8 @@ import QuoteBuilder from "@/components/quote/QuoteBuilder";
 import FinderStepper from "@/components/finder/FinderStepper";
 import ConsentBanner from "@/components/analytics/ConsentBanner";
 import SiteFooter from "@/components/layout/SiteFooter";
+import HeroScopeBlueprint from "@/components/hero/HeroScopeBlueprint";
+import TimelineBar from "@/components/timeline/TimelineBar";
 import { ConsentProvider } from "@/components/analytics/ConsentProvider";
 
 vi.mock("next/navigation", () => ({
@@ -25,6 +27,7 @@ function renderWithIntl(ui: React.ReactElement) {
 
 describe("QuoteBuilder & FinderStepper UI Components", () => {
   beforeEach(() => {
+    cleanup();
     localStorage.clear();
   });
 
@@ -86,12 +89,29 @@ describe("QuoteBuilder & FinderStepper UI Components", () => {
     expect(screen.queryByRole("button", { name: "Decline" })).not.toBeInTheDocument();
   });
 
-  it("renders studio contact links and ensures all 9 fallback packages match step day totals", () => {
+  it("renders studio contact links and ensures all 9 fallback packages match voted working-day totals", () => {
     expect(FALLBACK_PACKAGES).toHaveLength(9);
+    const expectedDays: Record<string, number> = {
+      "landing-page": 5,
+      "maintenance": 3,
+      "brand-kit": 10,
+      "seo-starter": 10,
+      "company-profile": 12,
+      "online-store": 20,
+      "productivity-app": 35,
+      "saas-mvp": 40,
+      "erp-system": 50,
+    };
+
     for (const pkg of FALLBACK_PACKAGES) {
+      expect(pkg.base_days).toBe(expectedDays[pkg.slug]);
       const stepSum = pkg.steps.reduce((acc, s) => acc + s.days, 0);
       expect(stepSum).toBe(pkg.base_days);
     }
+
+    const seo = FALLBACK_PACKAGES.find((p) => p.slug === "seo-starter");
+    expect(seo?.allowedAddonSlugs).not.toContain("copywriting");
+    expect(seo?.allowedAddonSlugs).not.toContain("extra-page");
 
     renderWithIntl(<SiteFooter locale="en" />);
     expect(screen.getByRole("link", { name: /Email/i })).toHaveAttribute(
@@ -106,6 +126,71 @@ describe("QuoteBuilder & FinderStepper UI Components", () => {
       "href",
       "https://wa.me/6287873745650"
     );
+  });
+
+  it("TimelineBar compact=true renders a vertical list, not the horizontal grid", () => {
+    const erp = FALLBACK_PACKAGES.find((p) => p.slug === "erp-system")!;
+    // Compute basic steps array matching ComputedTimelineStep shape
+    const steps = erp.steps.map((s) => ({ ...s, addedDays: 0, baseDays: s.days, rushCutDays: 0 }));
+    render(
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <TimelineBar steps={steps} locale="en" totalDays={erp.base_days} compact />
+      </NextIntlClientProvider>
+    );
+    // compact mode: must render a <ul> (vertical list) always visible
+    const list = screen.getByRole("list");
+    expect(list).toBeInTheDocument();
+    // must show all 5 phase labels as list items
+    const items = screen.getAllByRole("listitem");
+    expect(items).toHaveLength(steps.length);
+    // days text must appear
+    expect(screen.getByText(/25 working days/i)).toBeInTheDocument();
+  });
+
+  it("QuoteBuilder left column and aside carry no-print class", () => {
+    const { container } = renderWithIntl(
+      <QuoteBuilder
+        locale="en"
+        packages={FALLBACK_PACKAGES}
+        addons={FALLBACK_ADDONS}
+        initialPkgSlug="erp-system"
+        whatsappNumber="6287873745650"
+      />
+    );
+    // Left column: first div inside the outer grid
+    const outerGrid = container.querySelector(".grid");
+    const leftCol = outerGrid?.querySelector(":scope > div");
+    expect(leftCol?.classList.contains("no-print")).toBe(true);
+    // Right aside
+    const aside = container.querySelector("aside");
+    expect(aside?.classList.contains("no-print")).toBe(true);
+  });
+
+  it("switches HeroScopeBlueprint package tabs, toggles Rush math, and updates quote link cleanly", () => {
+    renderWithIntl(<HeroScopeBlueprint locale="en" packages={FALLBACK_PACKAGES} />);
+
+    const tablist = screen.getByRole("tablist");
+    expect(tablist).toBeInTheDocument();
+
+    const erpTab = screen.getByRole("tab", { name: /Custom ERP/i });
+    expect(erpTab).toHaveAttribute("aria-selected", "true");
+    const panel = within(screen.getByRole("tabpanel"));
+    expect(panel.getByText(/25\.000\.000/)).toBeInTheDocument();
+    expect(panel.getByText(/50 working days/)).toBeInTheDocument();
+
+    const landingTab = screen.getByRole("tab", { name: /Landing Page/i });
+    fireEvent.click(landingTab);
+    expect(landingTab).toHaveAttribute("aria-selected", "true");
+    expect(panel.getByText(/1\.500\.000/)).toBeInTheDocument();
+    expect(panel.getByText(/5 working days/)).toBeInTheDocument();
+
+    const rushBtn = screen.getByRole("button", { name: /Rush/i });
+    fireEvent.click(rushBtn);
+    expect(rushBtn).toHaveAttribute("aria-pressed", "true");
+    expect(panel.getByText(/4 working days/)).toBeInTheDocument();
+
+    const cta = panel.getByRole("link", { name: /Customize this Quote/i });
+    expect(cta).toHaveAttribute("href", "/en/quote?pkg=landing-page&rush=1");
   });
 });
 

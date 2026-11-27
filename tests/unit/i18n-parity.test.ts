@@ -29,11 +29,11 @@ describe("i18n parity & Kode Pagi Studio copy checks", () => {
     expect(seed).toContain("'landing-page'");
     expect(seed).toContain("1500000, 5");
     expect(seed).toContain("'erp-system'");
-    expect(seed).toContain("25000000, 35");
+    expect(seed).toContain("25000000, 50");
     expect(seed).toContain("'productivity-app'");
-    expect(seed).toContain("18000000, 28");
+    expect(seed).toContain("18000000, 35");
     expect(seed).toContain("'saas-mvp'");
-    expect(seed).toContain("22000000, 30");
+    expect(seed).toContain("22000000, 40");
     expect(fs.existsSync(path.resolve("public/brand/logo.svg"))).toBe(true);
   });
 });

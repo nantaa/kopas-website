@@ -125,13 +125,35 @@ export interface Database {
           addons_snapshot: Json;
           timeline_snapshot: Json;
           rush: boolean;
+          pace: "rush" | "standard" | "flexible";
+          payment_terms:
+            | "dp_50_50"
+            | "dp_30_70"
+            | "milestone_30_40_30"
+            | "phased_3x"
+            | "full_100"
+            | "monthly";
+          target_budget: number | null;
+          target_launch_date: string | null;
+          tradeoff_codes: string[];
+          negotiation_status: "none" | "requested" | "counter_sent" | "accepted" | "declined";
+          agreed_total: number | null;
+          agreed_days: number | null;
+          agreed_payment_terms:
+            | "dp_50_50"
+            | "dp_30_70"
+            | "milestone_30_40_30"
+            | "phased_3x"
+            | "full_100"
+            | "monthly"
+            | null;
           subtotal: number;
           rush_fee: number;
           total: number;
           delivery_days: number;
           locale: "id" | "en";
           session_id: string | null;
-          status: "new" | "contacted" | "closed";
+          status: "new" | "negotiating" | "contacted" | "won" | "closed";
           admin_note: string | null;
           lead_score: number | null;
           expires_at: string;

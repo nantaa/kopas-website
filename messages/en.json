@@ -12,11 +12,33 @@
     "languageLabel": "Switch language to Indonesian"
   },
   "hero": {
-    "headline": "Websites, brands, and custom apps priced up front.",
-    "subheadline": "Pick a website, brand kit, ERP, productivity tool, or SaaS build, preview delivery days, and order on WhatsApp.",
+    "headline": "Fixed-price builds. Clear timelines.",
+    "subheadline": "Pick a website, brand kit, ERP suite, productivity app, or custom SaaS. Preview working days and order via WhatsApp.",
     "primaryCta": "Build your quote",
     "secondaryLink": "Find my package",
-    "secondaryPrompt": "Not sure which one?"
+    "secondaryPrompt": "Not sure which one?",
+    "guarantees": {
+      "fixed": "Fixed IDR scope",
+      "schedule": "Working-day plan",
+      "rush": "Rush & PDF export"
+    },
+    "blueprint": {
+      "eyebrow": "Live Scope Blueprint",
+      "tablistLabel": "Preview fixed-price project scopes",
+      "tabs": {
+        "erp-system": "Custom ERP",
+        "productivity-app": "Productivity",
+        "saas-mvp": "Custom SaaS",
+        "landing-page": "Landing Page",
+        "brand-kit": "Brand Kit"
+      },
+      "fixedPriceLabel": "Fixed base price",
+      "workingDays": "{n} working days",
+      "rushToggle": "Rush (-30% days)",
+      "rushActive": "Rush active",
+      "dayShort": "{n}d",
+      "cta": "Customize this Quote"
+    }
   },
   "home": {
     "packagesTitle": "Nine fixed-price packages",
@@ -89,6 +111,8 @@
     "seeSchedule": "See the schedule",
     "hideSchedule": "Hide the schedule",
     "sendWhatsApp": "Send via WhatsApp",
+    "negotiateWhatsApp": "Negotiate via WhatsApp",
+    "downloadPdf": "Download Quotation PDF",
     "openingWhatsApp": "Opening WhatsApp…",
     "copyLink": "Copy quote link",
     "linkCopied": "Link copied",
@@ -132,7 +156,7 @@
   "legal": {
     "title": "Service terms and privacy",
     "scopeSectionTitle": "Fixed-scope pricing and quotes",
-    "scopeSectionBody": "Published package prices cover listed deliverables and saved quote links remain valid for 14 days. Extra custom ERP integrations or SaaS modules are scoped during kickoff.",
+    "scopeSectionBody": "Published package prices cover listed deliverables and saved quote links remain valid for 30 days. Extra custom ERP integrations or SaaS modules are scoped during kickoff.",
     "privacySectionTitle": "What we store and never store",
     "stored": "We store a random session ID in your browser after you accept tracking, plus anonymous page events for 90 days.",
     "notStored": "We never store your name, phone number, email, IP address, or free text in event logs.",

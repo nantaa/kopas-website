@@ -1,6 +1,7 @@
 import {
   buildTimeline,
   type ComputedTimelineStep,
+  type DeliveryPace,
   type StepKey,
   type TimelineStepInput,
 } from "./timeline";
@@ -36,11 +37,14 @@ export interface QuoteLineItem {
 
 export interface QuoteResult {
   lineItems: QuoteLineItem[];
+  pace: DeliveryPace;
   subtotal: number;
   rushFee: number;
+  flexibleDiscount: number;
   total: number;
   deliveryDays: number;
   standardDays: number;
+  flexibleDays: number;
   rushSavedDays: number;
   rushAvailable: boolean;
   rushApplied: boolean;
@@ -62,10 +66,10 @@ export function formatIDR(amount: number): string {
 export function buildQuote(
   pkg: PackageData,
   addons: AddonData[],
-  rush: boolean
+  paceOrRush: DeliveryPace | boolean
 ): QuoteResult {
   const effectiveRushAllowed = pkg.rush_allowed && !pkg.is_monthly;
-  const timeline = buildTimeline(pkg.steps, addons, rush, effectiveRushAllowed);
+  const timeline = buildTimeline(pkg.steps, addons, paceOrRush, effectiveRushAllowed);
 
   const lineItems: QuoteLineItem[] = [
     {
@@ -84,20 +88,23 @@ export function buildQuote(
 
   const addonsTotal = addons.reduce((sum, a) => sum + a.price, 0);
   const subtotal = pkg.base_price + addonsTotal;
-  const rushFee = timeline.rushApplied ? roundToThousand(subtotal * 0.25) : 0;
-  const total = subtotal + rushFee;
+  const rushFee = timeline.pace === "rush" ? roundToThousand(subtotal * 0.25) : 0;
+  const flexibleDiscount = timeline.pace === "flexible" ? roundToThousand(subtotal * 0.1) : 0;
+  const total = Math.max(0, subtotal + rushFee - flexibleDiscount);
 
   return {
     lineItems,
+    pace: timeline.pace,
     subtotal,
     rushFee,
+    flexibleDiscount,
     total,
     deliveryDays: timeline.totalDays,
     standardDays: timeline.standardDays,
+    flexibleDays: timeline.flexibleDays,
     rushSavedDays: timeline.rushSavedDays,
     rushAvailable: timeline.rushAvailable,
     rushApplied: timeline.rushApplied,
     steps: timeline.steps,
   };
 }
-

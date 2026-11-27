@@ -12,11 +12,33 @@
     "languageLabel": "Ganti bahasa ke English"
   },
   "hero": {
-    "headline": "Website, brand, dan aplikasi, harga jelas dari awal.",
-    "subheadline": "Pilih paket web, identitas brand, hingga sistem ERP atau SaaS. Cek estimasi lalu pesan via WhatsApp.",
+    "headline": "Web, brand, dan SaaS. Harga pasti.",
+    "subheadline": "Pilih paket website, identitas brand, hingga sistem ERP atau aplikasi tim. Cek hari kerja lalu pesan via WhatsApp.",
     "primaryCta": "Buat penawaran",
     "secondaryLink": "Cari paket saya",
-    "secondaryPrompt": "Belum yakin?"
+    "secondaryPrompt": "Belum yakin?",
+    "guarantees": {
+      "fixed": "Harga IDR tetap",
+      "schedule": "Jadwal hari kerja",
+      "rush": "Opsi kilat & PDF"
+    },
+    "blueprint": {
+      "eyebrow": "Simulasi Cakupan · Live",
+      "tablistLabel": "Pratinjau paket harga tetap",
+      "tabs": {
+        "erp-system": "ERP Kustom",
+        "productivity-app": "Produktivitas",
+        "saas-mvp": "SaaS",
+        "landing-page": "Landing Page",
+        "brand-kit": "Brand Kit"
+      },
+      "fixedPriceLabel": "Investasi tetap",
+      "workingDays": "{n} hari kerja",
+      "rushToggle": "Kilat (-30% hari)",
+      "rushActive": "Kilat aktif",
+      "dayShort": "{n} hk",
+      "cta": "Sesuaikan Penawaran"
+    }
   },
   "home": {
     "packagesTitle": "Sembilan paket dengan harga tetap",
@@ -89,6 +111,8 @@
     "seeSchedule": "Lihat jadwal",
     "hideSchedule": "Tutup jadwal",
     "sendWhatsApp": "Kirim lewat WhatsApp",
+    "negotiateWhatsApp": "Ajukan penyesuaian via WhatsApp",
+    "downloadPdf": "Unduh Quotation PDF",
     "openingWhatsApp": "Membuka WhatsApp…",
     "copyLink": "Salin tautan penawaran",
     "linkCopied": "Tautan disalin",
@@ -132,7 +156,7 @@
   "legal": {
     "title": "Ketentuan layanan dan privasi",
     "scopeSectionTitle": "Ruang lingkup harga tetap",
-    "scopeSectionBody": "Harga paket mencakup fitur tertulis dan berlaku 14 hari sejak tautan penawaran diterbitkan. Modul integrasi atau kebutuhan ERP dan SaaS tambahan disepakati di tahap brief.",
+    "scopeSectionBody": "Harga paket mencakup fitur tertulis dan berlaku 30 hari sejak tautan penawaran diterbitkan. Modul integrasi atau kebutuhan ERP dan SaaS tambahan disepakati di tahap brief.",
     "privacySectionTitle": "Data yang kami simpan dan tidak kami simpan",
     "stored": "Kami menyimpan ID sesi acak di browser setelah Anda menyetujui pelacakan dan peristiwa halaman anonim selama 90 hari.",
     "notStored": "Kami tidak menyimpan nama, nomor telepon, email, alamat IP, atau teks bebas di log peristiwa.",

@@ -23,7 +23,11 @@ export default function PackageCard({
   const name = isId ? pkg.name_id : pkg.name_en;
   const summary = isId ? pkg.summary_id : pkg.summary_en;
   const alt = isId ? pkg.image_alt_id : pkg.image_alt_en;
-  const daysText = isId ? `${pkg.base_days} hari` : pkg.base_days === 1 ? "1 day" : `${pkg.base_days} days`;
+  const daysText = isId
+    ? `${pkg.base_days} hari kerja`
+    : pkg.base_days === 1
+      ? "1 working day"
+      : `${pkg.base_days} working days`;
 
   return (
     <Link

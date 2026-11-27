@@ -13,13 +13,31 @@ export async function GET() {
   const admin = createAdminSupabaseClient();
   const { data } = await admin
     .from("quotes")
-    .select("code, locale, subtotal, rush_fee, total, delivery_days, status, lead_score, created_at")
+    .select(
+      "code, locale, pace, payment_terms, target_budget, target_launch_date, subtotal, rush_fee, total, delivery_days, status, negotiation_status, lead_score, created_at"
+    )
     .order("created_at", { ascending: false })
     .limit(500);
 
-  const header = "code,locale,subtotal,rush_fee,total,delivery_days,status,lead_score,created_at";
+  const header =
+    "code,locale,pace,payment_terms,target_budget,target_launch_date,subtotal,rush_fee,total,delivery_days,status,negotiation_status,lead_score,created_at";
   const rows = (data || []).map((q) =>
-    [q.code, q.locale, q.subtotal, q.rush_fee, q.total, q.delivery_days, q.status, q.lead_score ?? "", q.created_at].join(",")
+    [
+      q.code,
+      q.locale,
+      q.pace,
+      q.payment_terms,
+      q.target_budget ?? "",
+      q.target_launch_date ?? "",
+      q.subtotal,
+      q.rush_fee,
+      q.total,
+      q.delivery_days,
+      q.status,
+      q.negotiation_status,
+      q.lead_score ?? "",
+      q.created_at,
+    ].join(",")
   );
 
   return new NextResponse([header, ...rows].join("\n"), {

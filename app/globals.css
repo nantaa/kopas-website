@@ -207,8 +207,30 @@ select {
 
 @media (prefers-reduced-motion: reduce) {
   .kps-hero-triad,
+  .kps-blueprint-sheet,
   .kps-card-reveal {
     animation: kps-fade-only 180ms ease both;
+  }
+}
+
+.kps-tab-btn[aria-selected="true"] {
+  font-weight: 700;
+}
+
+.kps-tab-btn[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  left: 0.35rem;
+  right: 0.35rem;
+  bottom: 0;
+  height: 3px;
+  border-radius: 9999px;
+  background-color: var(--color-ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kps-blueprint-sheet {
+    animation: kps-fade-up 240ms var(--ease-out) both;
   }
 }
 
@@ -332,6 +354,11 @@ progress.loading-spinner:indeterminate {
 }
 
 @media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
   header,
   footer,
   .no-print {

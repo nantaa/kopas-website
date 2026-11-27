@@ -11,7 +11,7 @@ on conflict (slug) do update set
   name_en = excluded.name_en,
   sort_order = excluded.sort_order;
 
--- 6 Fixed-Price Service Packages
+-- Service Packages (Working Days / Hari Kerja)
 with cat as (select id, slug from public.categories)
 insert into public.packages (
   slug, category_id, name_id, name_en, summary_id, summary_en,
@@ -42,7 +42,7 @@ values
     'Credible multi-page company profile website with clear service sections.',
     array['Hingga 5 halaman utama', 'Profil tim dan layanan', 'Peta lokasi dan kontak', 'Panduan kelola konten'],
     array['Up to 5 structured pages', 'Team and service overview', 'Location map and contact block', 'Content update guide'],
-    4000000, 10, false, true, '/images/packages/company-profile.webp',
+    4000000, 12, false, true, '/images/packages/company-profile.webp',
     'Ilustrasi tata letak profil perusahaan multi-halaman',
     'Illustration of a multi-page company profile website layout',
     2
@@ -56,7 +56,7 @@ values
     'Ready-to-sell product catalog with direct WhatsApp order checkout.',
     array['Katalog produk dengan kategori', 'Keranjang ringkas ke WhatsApp', 'Halaman detail produk bersih', 'Pelatihan input produk'],
     array['Categorized product catalog', 'Simple cart to WhatsApp checkout', 'Clean product detail pages', 'Product upload walkthrough'],
-    8000000, 18, false, true, '/images/packages/online-store.webp',
+    8000000, 20, false, true, '/images/packages/online-store.webp',
     'Ilustrasi etalase toko daring dan keranjang belanja sederhana',
     'Illustration of an online storefront catalog and simple checkout drawer',
     3
@@ -70,7 +70,7 @@ values
     'Foundational visual kit so your business looks consistent everywhere.',
     array['2 konsep logo utama', 'Palet warna & aturan tipografi', 'Panduan penggunaan ringkas', 'Berkas vektor SVG & PNG'],
     array['2 primary logo directions', 'Color palette and type pairing rules', 'Concise brand usage sheet', 'Scalable SVG and PNG exports'],
-    2000000, 7, false, true, '/images/packages/brand-kit.webp',
+    2000000, 10, false, true, '/images/packages/brand-kit.webp',
     'Ilustrasi panduan warna, huruf, dan grid logo brand',
     'Illustration of a brand kit showing palette swatches, type scale, and logo grid',
     4
@@ -98,7 +98,7 @@ values
     'Technical audit and on-page structure for clearer search visibility.',
     array['Audit kecepatan dan indeks', 'Penataan heading & metadata', 'Peta situs & struktur skema', 'Daftar prioritas perbaikan'],
     array['Speed and indexing audit', 'Heading and metadata cleanup', 'Sitemap and structured data setup', 'Prioritized improvement checklist'],
-    1500000, 14, false, true, '/images/packages/seo-starter.webp',
+    1500000, 10, false, true, '/images/packages/seo-starter.webp',
     'Ilustrasi grafik pencarian dan struktur metadata halaman',
     'Illustration of search structure inspection and metadata optimization',
     6
@@ -112,7 +112,7 @@ values
     'Unified operations suite for inventory, purchasing, invoicing, and multi-role approvals.',
     array['Modul inventori & pembelian', 'Hak akses & persetujuan multi-peran', 'Faktur & laporan operasional', 'Log audit & ekspor data CSV'],
     array['Inventory & purchasing modules', 'Multi-role access & approvals', 'Invoicing & operational reports', 'Audit trail & CSV data export'],
-    25000000, 35, false, true, '/images/packages/erp-system.webp',
+    25000000, 50, false, true, '/images/packages/erp-system.webp',
     'Ilustrasi dasbor modul inventori, faktur, dan persetujuan ERP',
     'Illustration of an integrated ERP dashboard with inventory and approvals',
     7
@@ -126,7 +126,7 @@ values
     'Jira-style team workflow app with Kanban boards, sprint backlog, custom statuses, and alerts.',
     array['Papan Kanban & sprint backlog', 'Status tugas & prioritas kustom', 'Ruang kerja & izin anggota tim', 'Riwayat aktivitas & notifikasi'],
     array['Kanban boards & sprint backlog', 'Custom task statuses & priorities', 'Team workspace & member permissions', 'Activity feed & real-time alerts'],
-    18000000, 28, false, true, '/images/packages/productivity-app.webp',
+    18000000, 35, false, true, '/images/packages/productivity-app.webp',
     'Ilustrasi papan Kanban sprint, tiket tugas, dan penanda status kerja tim',
     'Illustration of a Jira-style Kanban sprint board and task issue cards',
     8
@@ -140,7 +140,7 @@ values
     'Launch-ready SaaS product featuring multi-tenant workspaces, billing hooks, and admin metrics.',
     array['Autentikasi multi-tenant & organisasi', 'Integrasi gerbang bayar & kuota paket', 'Dasbor pemakaian & analitik pelanggan', 'Panel admin & dokumentasi API'],
     array['Multi-tenant workspace authentication', 'Subscription billing & plan quota hooks', 'Customer usage metrics dashboard', 'Admin console & REST API endpoints'],
-    22000000, 30, false, true, '/images/packages/saas-mvp.webp',
+    22000000, 40, false, true, '/images/packages/saas-mvp.webp',
     'Ilustrasi arsitektur platform SaaS multi-tenant dan panel langganan',
     'Illustration of a multi-tenant SaaS workspace and subscription panel',
     9
@@ -178,44 +178,44 @@ join (
 
     ('company-profile', 'brief', 'Brief & struktur', 'Brief & structure', 1, 1),
     ('company-profile', 'design', 'Desain halaman', 'Page design', 3, 2),
-    ('company-profile', 'build', 'Pengembangan', 'Build', 4, 3),
-    ('company-profile', 'review', 'Revisi & uji', 'Review & QA', 1, 4),
+    ('company-profile', 'build', 'Pengembangan', 'Build', 5, 3),
+    ('company-profile', 'review', 'Revisi & uji', 'Review & QA', 2, 4),
     ('company-profile', 'launch', 'Peluncuran', 'Launch', 1, 5),
 
     ('online-store', 'brief', 'Brief & katalog', 'Brief & catalog', 2, 1),
     ('online-store', 'design', 'Desain toko', 'Store design', 4, 2),
-    ('online-store', 'build', 'Pengembangan toko', 'Store build', 8, 3),
-    ('online-store', 'review', 'Uji pesanan', 'Order QA', 2, 4),
+    ('online-store', 'build', 'Pengembangan toko', 'Store build', 9, 3),
+    ('online-store', 'review', 'Uji pesanan', 'Order QA', 3, 4),
     ('online-store', 'launch', 'Peluncuran', 'Launch', 2, 5),
 
     ('brand-kit', 'brief', 'Brief identitas', 'Brand brief', 1, 1),
-    ('brand-kit', 'design', 'Eksplorasi logo & panduan', 'Logo & kit design', 4, 2),
-    ('brand-kit', 'review', 'Revisi final', 'Final review', 1, 3),
+    ('brand-kit', 'design', 'Eksplorasi logo & panduan', 'Logo & kit design', 5, 2),
+    ('brand-kit', 'review', 'Revisi final', 'Final review', 3, 3),
     ('brand-kit', 'launch', 'Serah terima berkas', 'Asset handover', 1, 4),
 
     ('maintenance', 'onboarding', 'Penyiapan pemantauan & backup', 'Monitoring & backup setup', 3, 1),
 
     ('seo-starter', 'brief', 'Audit awal', 'Baseline audit', 2, 1),
-    ('seo-starter', 'build', 'Perbaikan teknis & skema', 'Technical & schema updates', 8, 2),
+    ('seo-starter', 'build', 'Perbaikan teknis & skema', 'Technical & schema updates', 4, 2),
     ('seo-starter', 'review', 'Validasi indeks', 'Index verification', 2, 3),
     ('seo-starter', 'launch', 'Laporan & panduan', 'Report handover', 2, 4),
 
-    ('erp-system', 'brief', 'Pemetaan proses & skema data', 'Workflow & data modeling', 4, 1),
-    ('erp-system', 'design', 'Arsitektur UI & peran', 'Role & UI architecture', 6, 2),
-    ('erp-system', 'build', 'Pengembangan modul inti', 'Core module engineering', 17, 3),
-    ('erp-system', 'review', 'UAT & pengujian peran', 'UAT & permission QA', 5, 4),
+    ('erp-system', 'brief', 'Pemetaan proses & skema data', 'Workflow & data modeling', 6, 1),
+    ('erp-system', 'design', 'Arsitektur UI & peran', 'Role & UI architecture', 8, 2),
+    ('erp-system', 'build', 'Pengembangan modul inti', 'Core module engineering', 25, 3),
+    ('erp-system', 'review', 'UAT & pengujian peran', 'UAT & permission QA', 8, 4),
     ('erp-system', 'launch', 'Deploy & serah terima', 'Deployment & handover', 3, 5),
 
-    ('productivity-app', 'brief', 'Alur kerja & struktur tiket', 'Workflow & ticket schema', 3, 1),
-    ('productivity-app', 'design', 'Desain papan & interaksi', 'Board & interaction design', 5, 2),
-    ('productivity-app', 'build', 'Pengembangan aplikasi & hak akses', 'App & permission build', 14, 3),
-    ('productivity-app', 'review', 'Uji beban & alur tugas', 'Workflow & QA pass', 4, 4),
-    ('productivity-app', 'launch', 'Peluncuran & panduan tim', 'Launch & team guide', 2, 5),
+    ('productivity-app', 'brief', 'Alur kerja & struktur tiket', 'Workflow & ticket schema', 4, 1),
+    ('productivity-app', 'design', 'Desain papan & interaksi', 'Board & interaction design', 6, 2),
+    ('productivity-app', 'build', 'Pengembangan aplikasi & hak akses', 'App & permission build', 17, 3),
+    ('productivity-app', 'review', 'Uji beban & alur tugas', 'Workflow & QA pass', 5, 4),
+    ('productivity-app', 'launch', 'Peluncuran & panduan tim', 'Launch & team guide', 3, 5),
 
-    ('saas-mvp', 'brief', 'Spesifikasi tenant & paket', 'Tenant & plan specification', 3, 1),
-    ('saas-mvp', 'design', 'Desain produk & dasbor', 'Product & dashboard design', 5, 2),
-    ('saas-mvp', 'build', 'Pengembangan inti & penagihan', 'Core & billing engineering', 15, 3),
-    ('saas-mvp', 'review', 'Uji keamanan & langganan', 'Security & billing QA', 4, 4),
+    ('saas-mvp', 'brief', 'Spesifikasi tenant & paket', 'Tenant & plan specification', 4, 1),
+    ('saas-mvp', 'design', 'Desain produk & dasbor', 'Product & dashboard design', 7, 2),
+    ('saas-mvp', 'build', 'Pengembangan inti & penagihan', 'Core & billing engineering', 20, 3),
+    ('saas-mvp', 'review', 'Uji keamanan & langganan', 'Security & billing QA', 6, 4),
     ('saas-mvp', 'launch', 'Rilis produksi & pemantauan', 'Production release setup', 3, 5)
 ) as v(slug, step_key, label_id, label_en, days, sort_order) on v.slug = p.slug;
 
@@ -227,8 +227,8 @@ insert into public.addons (slug, name_id, name_en, description_id, description_e
   ('contact-form', 'Formulir Kontak Email', 'Contact form with email alert', 'Formulir pertanyaan tervalidasi ke email Anda.', 'Validated inquiry form delivered to your inbox.', 250000, 1, 'build', true),
   ('extra-language', 'Bahasa Tambahan', 'Extra language', 'Dukungan dwibahasa dengan tombol pengalih.', 'Full second-language routing and toggle support.', 600000, 3, 'build', true),
   ('logo-animation', 'Animasi Logo', 'Logo animation', 'Animasi pembuka ringan format SVG/CSS.', 'Lightweight vector opening motion for web headers.', 700000, 2, 'design', true),
-  ('sso-rbac', 'SSO & Kontrol Akses Role', 'SSO & Role Access Control', 'Login Google/Microsoft SSO dan aturan izin per divisi.', 'Google/Microsoft SSO login with granular team permissions.', 2500000, 4, 'build', true),
-  ('api-integration', 'Integrasi API & Webhook', 'API & Webhook Sync', 'Sinkronisasi data dengan akuntansi, pembayaran, atau CRM eksternal.', 'Two-way sync with accounting, payment, or external CRM APIs.', 3000000, 5, 'build', true),
+  ('sso-rbac', 'SSO & Kontrol Akses Role', 'SSO & Role Access Control', 'Login Google/Microsoft SSO dan aturan izin per divisi.', 'Google/Microsoft SSO login with granular team permissions.', 2500000, 5, 'build', true),
+  ('api-integration', 'Integrasi API & Webhook', 'API & Webhook Sync', 'Sinkronisasi data dengan akuntansi, pembayaran, atau CRM eksternal.', 'Two-way sync with accounting, payment, or external CRM APIs.', 3000000, 6, 'build', true),
   ('mobile-pwa', 'Mode PWA & Offline', 'Installable PWA Mode', 'Aplikasi web dapat dipasang di perangkat dengan dukungan cache offline.', 'Installable web app wrapper with offline queue resilience.', 2000000, 3, 'build', true)
 on conflict (slug) do update set
   name_id = excluded.name_id,
@@ -247,11 +247,10 @@ insert into public.package_addons (package_id, addon_id)
 select p.id, a.id
 from public.packages p
 join public.addons a on (
-  (p.slug = 'landing-page' and a.slug in ('copywriting', 'seo-basic', 'contact-form', 'extra-language'))
-  or (p.slug = 'company-profile' and a.slug in ('copywriting', 'extra-page', 'seo-basic', 'contact-form', 'extra-language'))
+  (p.slug = 'landing-page' and a.slug in ('copywriting', 'seo-basic', 'contact-form', 'extra-language', 'logo-animation'))
+  or (p.slug = 'company-profile' and a.slug in ('copywriting', 'extra-page', 'seo-basic', 'contact-form', 'extra-language', 'logo-animation'))
   or (p.slug = 'online-store' and a.slug in ('copywriting', 'extra-page', 'seo-basic', 'extra-language'))
   or (p.slug = 'brand-kit' and a.slug in ('logo-animation', 'copywriting'))
-  or (p.slug = 'seo-starter' and a.slug in ('copywriting', 'extra-page'))
   or (p.slug in ('erp-system', 'productivity-app', 'saas-mvp') and a.slug in ('sso-rbac', 'api-integration', 'mobile-pwa', 'extra-language'))
 );
 
@@ -300,8 +299,8 @@ opts_q3 as (
   insert into public.finder_options (question_id, label_id, label_en, sort_order, budget_max, days_max)
   select id, l_id, l_en, so, null::int, dmax from q3, (
     values
-      ('Dalam 1 minggu', 'Within 1 week', 1, 7),
-      ('Dalam 1 bulan', 'Within 1 month', 2, 30),
+      ('Dalam 1 minggu', 'Within 1 week', 1, 5),
+      ('Dalam 1 bulan', 'Within 1 month', 2, 22),
       ('Tidak buru-buru', 'No rush', 3, null)
   ) as t(l_id, l_en, so, dmax)
   returning id

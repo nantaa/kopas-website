@@ -63,10 +63,19 @@ export async function logoutAdminAction() {
 
 export async function updateQuoteStatusAction(formData: FormData) {
   await requireAdminUser();
+  const rawAgreedTotal = String(formData.get("agreed_total") || "").trim();
+  const rawAgreedDays = String(formData.get("agreed_days") || "").trim();
+  const rawAgreedTerms = String(formData.get("agreed_payment_terms") || "").trim();
+  const rawNegStatus = String(formData.get("negotiation_status") || "").trim();
+
   const parsed = adminQuoteUpdateSchema.safeParse({
     id: String(formData.get("id") || ""),
     status: String(formData.get("status") || "new"),
     admin_note: formData.get("admin_note") ? String(formData.get("admin_note")) : null,
+    negotiation_status: rawNegStatus || undefined,
+    agreed_total: rawAgreedTotal ? Number(rawAgreedTotal) : null,
+    agreed_days: rawAgreedDays ? Number(rawAgreedDays) : null,
+    agreed_payment_terms: rawAgreedTerms ? rawAgreedTerms : null,
   });
 
   if (!parsed.success) {
@@ -79,6 +88,10 @@ export async function updateQuoteStatusAction(formData: FormData) {
     .update({
       status: parsed.data.status,
       admin_note: parsed.data.admin_note,
+      ...(parsed.data.negotiation_status ? { negotiation_status: parsed.data.negotiation_status } : {}),
+      agreed_total: parsed.data.agreed_total ?? null,
+      agreed_days: parsed.data.agreed_days ?? null,
+      agreed_payment_terms: parsed.data.agreed_payment_terms ?? null,
     })
     .eq("id", parsed.data.id);
 

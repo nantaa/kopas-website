@@ -7,7 +7,7 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import { createRequestId } from "@/lib/request-id";
 import { quotePayloadSchema } from "@/lib/schemas";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
-import type { StepKey } from "@/lib/timeline";
+import type { DeliveryPace, StepKey } from "@/lib/timeline";
 
 export const dynamic = "force-dynamic";
 
@@ -30,8 +30,21 @@ export async function POST(request: Request) {
     return jsonError(400, "invalid_payload", "Invalid quote selection payload.", requestId);
   }
 
-  const { packageSlug, addonSlugs, rush, locale, requestId: clientRequestId, sessionId } =
-    parsed.data;
+  const {
+    packageSlug,
+    addonSlugs,
+    rush,
+    pace,
+    paymentTerms,
+    targetBudget,
+    targetLaunchDate,
+    tradeoffCodes,
+    locale,
+    requestId: clientRequestId,
+    sessionId,
+  } = parsed.data;
+
+  const requestedPace: DeliveryPace = pace ?? (rush ? "rush" : "standard");
 
   try {
     const allowedSession = await checkRateLimit(`quotes:${sessionId || "anon"}`, 10, 3600);
@@ -42,7 +55,6 @@ export async function POST(request: Request) {
 
     const admin = createAdminSupabaseClient();
 
-    // Idempotent duplicate protection via client requestId
     const { data: existingQuote } = await admin
       .from("quotes")
       .select("code, total, delivery_days, expires_at")
@@ -75,7 +87,7 @@ export async function POST(request: Request) {
       return jsonError(404, "unknown_item", "Selected package does not exist.", requestId);
     }
 
-    if (rush && (!pkgRow.rush_allowed || pkgRow.is_monthly)) {
+    if (requestedPace === "rush" && (!pkgRow.rush_allowed || pkgRow.is_monthly)) {
       return jsonError(
         422,
         "rush_not_allowed",
@@ -94,7 +106,7 @@ export async function POST(request: Request) {
     ]);
 
     const allowedAddonIds = new Set((linkRows || []).map((l) => String(l.addon_id)));
-    let chosenAddons: AddonData[] = [];
+    let chosenAddons: (AddonData & { description_id?: string | null; description_en?: string | null })[] = [];
 
     if (addonSlugs.length > 0) {
       const { data: addonRows } = await admin
@@ -123,6 +135,8 @@ export async function POST(request: Request) {
         slug: String(a.slug),
         name_id: String(a.name_id),
         name_en: String(a.name_en),
+        description_id: a.description_id ? String(a.description_id) : null,
+        description_en: a.description_en ? String(a.description_en) : null,
         price: Number(a.price),
         extra_days: Number(a.extra_days),
         target_step_key: String(a.target_step_key),
@@ -147,7 +161,7 @@ export async function POST(request: Request) {
       })),
     };
 
-    const computed = buildQuote(packageData, chosenAddons, rush);
+    const computed = buildQuote(packageData, chosenAddons, requestedPace);
     const code = await generateUniqueQuoteCode(async (candidate) => {
       const { data } = await admin.from("quotes").select("id").eq("code", candidate).maybeSingle();
       return Boolean(data);
@@ -165,7 +179,17 @@ export async function POST(request: Request) {
       usedFinder = Boolean(finderEv);
     }
 
-    const leadScore = computeLeadScore({
+    const effectivePaymentTerms = pkgRow.is_monthly
+      ? "monthly"
+      : paymentTerms ?? "dp_50_50";
+    const isNegotiationRequested =
+      Boolean(targetBudget && targetBudget > 0) ||
+      Boolean(targetLaunchDate) ||
+      Boolean(tradeoffCodes && tradeoffCodes.length > 0) ||
+      computed.pace === "flexible" ||
+      (effectivePaymentTerms !== "dp_50_50" && effectivePaymentTerms !== "monthly");
+
+    const baseLeadScore = computeLeadScore({
       total: computed.total,
       rush: computed.rushApplied,
       addonsCount: chosenAddons.length,
@@ -173,6 +197,9 @@ export async function POST(request: Request) {
       clickedWhatsApp: false,
       hasSession: Boolean(sessionId),
     });
+    const budgetBoost =
+      targetBudget && computed.total > 0 && targetBudget >= computed.total * 0.8 ? 10 : 0;
+    const leadScore = Math.min(100, baseLeadScore + budgetBoost);
 
     const { data: inserted, error: insertErr } = await admin
       .from("quotes")
@@ -184,6 +211,10 @@ export async function POST(request: Request) {
           slug: packageData.slug,
           name_id: packageData.name_id,
           name_en: packageData.name_en,
+          summary_id: String(pkgRow.summary_id),
+          summary_en: String(pkgRow.summary_en),
+          deliverables_id: Array.isArray(pkgRow.deliverables_id) ? pkgRow.deliverables_id : [],
+          deliverables_en: Array.isArray(pkgRow.deliverables_en) ? pkgRow.deliverables_en : [],
           base_price: packageData.base_price,
           is_monthly: packageData.is_monthly,
         },
@@ -191,17 +222,29 @@ export async function POST(request: Request) {
           slug: a.slug,
           name_id: a.name_id,
           name_en: a.name_en,
+          description_id: a.description_id ?? "",
+          description_en: a.description_en ?? "",
           price: a.price,
           extra_days: a.extra_days,
+          target_step_key: a.target_step_key,
         })),
         timeline_snapshot: computed.steps.map((s) => ({
           step_key: s.step_key,
           label_id: s.label_id,
           label_en: s.label_en,
+          baseDays: s.baseDays,
           days: s.days,
           addedDays: s.addedDays,
+          rushCutDays: s.rushCutDays,
         })),
         rush: computed.rushApplied,
+        pace: computed.pace,
+        payment_terms: effectivePaymentTerms,
+        target_budget: targetBudget ?? null,
+        target_launch_date: targetLaunchDate ?? null,
+        tradeoff_codes: tradeoffCodes ?? [],
+        status: isNegotiationRequested ? "negotiating" : "new",
+        negotiation_status: isNegotiationRequested ? "requested" : "none",
         subtotal: computed.subtotal,
         rush_fee: computed.rushFee,
         total: computed.total,
@@ -230,7 +273,6 @@ export async function POST(request: Request) {
       }
     );
   } catch {
-    return jsonError(500, "server_error", "Unexpected server error.", requestId);
+    return jsonError(500, "server_error", "Internal server error.", requestId);
   }
 }
-

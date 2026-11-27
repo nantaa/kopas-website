@@ -2,12 +2,16 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Check, ChevronDown, Copy, MessageCircle } from "lucide-react";
+import { Check, ChevronDown, Copy, FileText, MessageCircle } from "lucide-react";
 import { buildQuote, formatIDR } from "@/lib/pricing";
+import { getPaymentTermLabel } from "@/lib/quotation-document";
+import type { DeliveryPace } from "@/lib/timeline";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import type { FullAddonRecord, FullPackageRecord } from "@/lib/fallback-catalog";
 import { useConsent } from "@/components/analytics/ConsentProvider";
 import TimelineBar from "@/components/timeline/TimelineBar";
+import NegotiationPanel, { type NegotiationState } from "./NegotiationPanel";
+import QuotationMakerModal from "./QuotationMakerModal";
 
 interface QuoteBuilderProps {
   locale: "id" | "en";
@@ -46,9 +50,20 @@ export default function QuoteBuilder({
     const allowed = new Set(initialPackage.allowedAddonSlugs);
     return initialAddonSlugs.filter((s) => allowed.has(s)).slice(0, 6);
   });
-  const [rush, setRush] = useState<boolean>(() =>
-    Boolean(initialRush && initialPackage?.rush_allowed && !initialPackage?.is_monthly)
+  const [pace, setPace] = useState<DeliveryPace>(() =>
+    initialRush && initialPackage?.rush_allowed && !initialPackage?.is_monthly
+      ? "rush"
+      : "standard"
   );
+  const [negotiation, setNegotiation] = useState<NegotiationState>(() => ({
+    paymentTerms: initialPackage?.is_monthly ? "monthly" : "dp_50_50",
+    targetBudget: null,
+    targetLaunchDate: null,
+    tradeoffCodes: [],
+    clientOnlyNote: "",
+  }));
+  const [pdfOpen, setPdfOpen] = useState(false);
+  const [savedCode, setSavedCode] = useState<string | null>(null);
   const [removedNotice, setRemovedNotice] = useState<string[]>([]);
   const [requestId, setRequestId] = useState<string>(() =>
     typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : "0b8e7c0e-1d3a-4f67-9a54-3f1d2c7a9e10"
@@ -79,8 +94,8 @@ export default function QuoteBuilder({
 
   const quote = useMemo(() => {
     if (!currentPkg) return null;
-    return buildQuote(currentPkg, activeAddons, rush);
-  }, [currentPkg, activeAddons, rush]);
+    return buildQuote(currentPkg, activeAddons, pace);
+  }, [currentPkg, activeAddons, pace]);
 
   // Sync URL with history.replaceState on every change
   useEffect(() => {
@@ -100,10 +115,10 @@ export default function QuoteBuilder({
   useEffect(() => {
     const timer = setTimeout(() => {
       const daysLabel = isId
-        ? `${quoteDays} hari`
+        ? `${quoteDays} hari kerja`
         : quoteDays === 1
-          ? "1 day"
-          : `${quoteDays} days`;
+          ? "1 working day"
+          : `${quoteDays} working days`;
       setLiveAnnouncement(
         `${t("estimatedTotal")} ${formatIDR(quoteTotal)}, ${t("deliveryTime")} ${daysLabel}`
       );
@@ -123,6 +138,7 @@ export default function QuoteBuilder({
   };
 
   const regenerateRequestId = () => {
+    setSavedCode(null);
     if (typeof crypto !== "undefined" && crypto.randomUUID) {
       setRequestId(crypto.randomUUID());
     }
@@ -147,8 +163,12 @@ export default function QuoteBuilder({
     setSelectedAddonSlugs(kept);
     setRemovedNotice(droppedNames);
     if (!nextPkg.rush_allowed || nextPkg.is_monthly) {
-      setRush(false);
+      setPace("standard");
     }
+    setNegotiation((prev) => ({
+      ...prev,
+      paymentTerms: nextPkg.is_monthly ? "monthly" : prev.paymentTerms === "monthly" ? "dp_50_50" : prev.paymentTerms,
+    }));
     regenerateRequestId();
   };
 
@@ -170,12 +190,19 @@ export default function QuoteBuilder({
     regenerateRequestId();
   };
 
-  const handleRushChange = (nextRush: boolean) => {
+  const handlePaceChange = (nextPace: DeliveryPace) => {
     if (!currentPkg) return;
     markQuoteStarted(currentPkg.slug);
-    setRush(nextRush);
+    setPace(nextPace);
     regenerateRequestId();
   };
+
+  const hasNegotiationInput =
+    Boolean(negotiation.targetBudget) ||
+    Boolean(negotiation.targetLaunchDate) ||
+    Boolean(negotiation.clientOnlyNote.trim()) ||
+    pace === "flexible" ||
+    (negotiation.paymentTerms !== "dp_50_50" && negotiation.paymentTerms !== "monthly");
 
   const saveQuote = async (): Promise<{
     code: string;
@@ -191,6 +218,11 @@ export default function QuoteBuilder({
           packageSlug: currentPkg.slug,
           addonSlugs: selectedAddonSlugs,
           rush: quote.rushApplied,
+          pace: quote.pace,
+          paymentTerms: negotiation.paymentTerms,
+          targetBudget: negotiation.targetBudget,
+          targetLaunchDate: negotiation.targetLaunchDate,
+          tradeoffCodes: negotiation.tradeoffCodes,
           locale,
           requestId,
           sessionId,
@@ -203,6 +235,7 @@ export default function QuoteBuilder({
         total: number;
         deliveryDays: number;
       };
+      setSavedCode(data.code);
       if (data.total !== quote.total) {
         setPriceNotice(true);
       }
@@ -217,10 +250,28 @@ export default function QuoteBuilder({
         path: `/${locale}/quote`,
         locale,
       });
+      if (hasNegotiationInput) {
+        track({
+          name: "quote_negotiated",
+          props: {
+            slug: currentPkg.slug,
+            payment_terms: negotiation.paymentTerms,
+            has_target_budget: Boolean(negotiation.targetBudget),
+          },
+          path: `/${locale}/quote`,
+          locale,
+        });
+      }
       return data;
     } catch {
       return null;
     }
+  };
+
+  const handleEnsureSavedCode = async (): Promise<string | null> => {
+    if (savedCode) return savedCode;
+    const saved = await saveQuote();
+    return saved?.code ?? null;
   };
 
   const handleSendWhatsApp = async () => {
@@ -235,7 +286,7 @@ export default function QuoteBuilder({
     track(
       {
         name: "whatsapp_click",
-        props: { source: "quote" },
+        props: { source: hasNegotiationInput ? "quote_negotiate" : "quote" },
         path: `/${locale}/quote`,
         locale,
       },
@@ -247,9 +298,25 @@ export default function QuoteBuilder({
       packageName: isId ? currentPkg.name_id : currentPkg.name_en,
       addonNames: activeAddons.map((a) => (isId ? a.name_id : a.name_en)),
       rush: quote.rushApplied,
+      pace: quote.pace,
       total: saved ? saved.total : quote.total,
       deliveryDays: saved ? saved.deliveryDays : quote.deliveryDays,
       quoteUrl,
+      negotiation: hasNegotiationInput
+        ? {
+            targetBudget: negotiation.targetBudget,
+            paymentTermsLabel: getPaymentTermLabel(negotiation.paymentTerms, locale),
+            paceLabel:
+              quote.pace === "flexible"
+                ? isId
+                  ? `Fleksibel (${quote.deliveryDays} hari kerja)`
+                  : `Flexible (${quote.deliveryDays} working days)`
+                : undefined,
+            targetLaunchDate: negotiation.targetLaunchDate,
+            appliedTradeoffs: negotiation.tradeoffCodes,
+            note: negotiation.clientOnlyNote,
+          }
+        : undefined,
     });
 
     setIsBusy(false);
@@ -288,7 +355,9 @@ export default function QuoteBuilder({
     );
   }
 
-  const daysText = (n: number) => (isId ? `${n} hari` : n === 1 ? "1 day" : `${n} days`);
+  const daysText = (n: number) =>
+    isId ? `${n} hari kerja` : n === 1 ? "1 working day" : `${n} working days`;
+  const shortDaysText = (n: number) => (isId ? `${n} hk` : `${n} wd`);
   const rushComparison = buildQuote(currentPkg, activeAddons, true);
   const rushPriceDelta = rushComparison.total - quote.subtotal;
   const rushSpeedDelta = quote.standardDays - rushComparison.deliveryDays;
@@ -296,7 +365,7 @@ export default function QuoteBuilder({
   return (
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_380px] pb-32 lg:pb-8">
       {/* Left column: 3 sequential blocks */}
-      <div className="space-y-8">
+      <div className="space-y-8 no-print">
         {/* 1. Package */}
         <fieldset className="space-y-3">
           <legend className="font-display text-lg font-bold text-[var(--color-ink)] mb-2">
@@ -429,38 +498,38 @@ export default function QuoteBuilder({
                   <input
                     type="radio"
                     name="deliverySpeed"
-                    checked={!quote.rushApplied}
-                    onChange={() => handleRushChange(false)}
-                    className="h-4 w-4 accent-[var(--color-ink)]"
-                  />
-                  <span className="font-semibold text-[var(--color-ink)]">{t("standard")}</span>
-                </span>
-                <span className="text-xs font-semibold text-[var(--color-ink-muted)] tabular-nums">
-                  {daysText(quote.standardDays)}
-                </span>
-              </label>
+                      checked={!quote.rushApplied}
+                      onChange={() => handlePaceChange("standard")}
+                      className="h-4 w-4 accent-[var(--color-ink)]"
+                    />
+                    <span className="font-semibold text-[var(--color-ink)]">{t("standard")}</span>
+                  </span>
+                  <span className="text-xs font-semibold text-[var(--color-ink-muted)] tabular-nums">
+                    {daysText(quote.standardDays)}
+                  </span>
+                </label>
 
-              <label
-                className={`flex min-h-[56px] cursor-pointer items-center justify-between rounded-[12px] border p-4 ${
-                  quote.rushApplied
-                    ? "border-2 border-[var(--color-ink)] bg-[var(--color-bg-warm)]"
-                    : "border-[var(--color-border-strong)] bg-[var(--color-bg)]"
-                }`}
-              >
-                <span className="flex items-center gap-2.5">
-                  <input
-                    type="radio"
-                    name="deliverySpeed"
-                    checked={quote.rushApplied}
-                    onChange={() => handleRushChange(true)}
-                    className="h-4 w-4 accent-[var(--color-ink)]"
-                  />
-                  <span className="font-semibold text-[var(--color-ink)]">{t("rush")}</span>
-                </span>
-                <span className="text-xs font-semibold text-[var(--color-terracotta)] tabular-nums">
-                  +{formatIDR(rushPriceDelta)} · {daysText(rushSpeedDelta)}{" "}
-                  {isId ? "lebih cepat" : "faster"}
-                </span>
+                <label
+                  className={`flex min-h-[56px] cursor-pointer items-center justify-between rounded-[12px] border p-4 ${
+                    quote.rushApplied
+                      ? "border-2 border-[var(--color-ink)] bg-[var(--color-bg-warm)]"
+                      : "border-[var(--color-border-strong)] bg-[var(--color-bg)]"
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <input
+                      type="radio"
+                      name="deliverySpeed"
+                      checked={quote.rushApplied}
+                      onChange={() => handlePaceChange("rush")}
+                      className="h-4 w-4 accent-[var(--color-ink)]"
+                    />
+                    <span className="font-semibold text-[var(--color-ink)]">{t("rush")}</span>
+                  </span>
+                  <span className="text-xs font-semibold text-[var(--color-terracotta)] tabular-nums">
+                    +{formatIDR(rushPriceDelta)} · {shortDaysText(rushSpeedDelta)}{" "}
+                    {isId ? "lebih cepat" : "faster"}
+                  </span>
               </label>
             </div>
           </fieldset>
@@ -468,7 +537,7 @@ export default function QuoteBuilder({
       </div>
 
       {/* Right column: Desktop Sticky Summary Panel */}
-      <aside className="hidden lg:block">
+      <aside className="hidden lg:block no-print">
         <div className="sticky top-24 rounded-[16px] border-2 border-[var(--color-ink)] bg-[var(--color-bg)] p-6 space-y-5">
           <h2 className="font-display text-xl font-bold text-[var(--color-ink)]">
             {t("summaryTitle")}
@@ -489,6 +558,12 @@ export default function QuoteBuilder({
               <li className="flex items-center justify-between gap-2 text-[var(--color-terracotta)] font-medium">
                 <span>{t("rush")}</span>
                 <span className="tabular-nums">+{formatIDR(quote.rushFee)}</span>
+              </li>
+            )}
+            {quote.flexibleDiscount > 0 && (
+              <li className="flex items-center justify-between gap-2 text-emerald-800 font-medium">
+                <span>{isId ? "Jadwal fleksibel (-10%)" : "Flexible schedule (-10%)"}</span>
+                <span className="tabular-nums">-{formatIDR(quote.flexibleDiscount)}</span>
               </li>
             )}
           </ul>
@@ -519,7 +594,7 @@ export default function QuoteBuilder({
               {scheduleOpen ? t("hideSchedule") : t("seeSchedule")}
             </summary>
             <div className="mt-3">
-              <TimelineBar steps={quote.steps} locale={locale} totalDays={quote.deliveryDays} />
+              <TimelineBar steps={quote.steps} locale={locale} totalDays={quote.deliveryDays} compact />
             </div>
           </details>
 
@@ -533,6 +608,41 @@ export default function QuoteBuilder({
               {t("saveError")}
             </p>
           )}
+
+          <NegotiationPanel
+            locale={locale}
+            isMonthly={currentPkg.is_monthly}
+            rushAllowed={currentPkg.rush_allowed}
+            pace={quote.pace}
+            subtotal={quote.subtotal}
+            total={quote.total}
+            deliveryDays={quote.deliveryDays}
+            flexibleDays={quote.flexibleDays}
+            activeAddons={activeAddons}
+            state={negotiation}
+            onChange={(next) => {
+              setNegotiation(next);
+              regenerateRequestId();
+            }}
+            onSelectPace={handlePaceChange}
+            onRemoveAddon={(slug) => handleToggleAddon(slug)}
+            onOpenTrack={() =>
+              track({
+                name: "negotiation_opened",
+                props: { slug: currentPkg.slug },
+                path: `/${locale}/quote`,
+                locale,
+              })
+            }
+            onTradeoffTrack={(kind) =>
+              track({
+                name: "tradeoff_applied",
+                props: { slug: currentPkg.slug, kind },
+                path: `/${locale}/quote`,
+                locale,
+              })
+            }
+          />
 
           <div className="space-y-2.5">
             <button
@@ -550,9 +660,18 @@ export default function QuoteBuilder({
               ) : (
                 <>
                   <MessageCircle className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                  <span>{t("sendWhatsApp")}</span>
+                  <span>{hasNegotiationInput ? t("negotiateWhatsApp") : t("sendWhatsApp")}</span>
                 </>
               )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setPdfOpen(true)}
+              className="btn-secondary w-full text-sm"
+            >
+              <FileText className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              <span>{t("downloadPdf")}</span>
             </button>
 
             <button
@@ -641,6 +760,18 @@ export default function QuoteBuilder({
       <div aria-live="polite" className="visually-hidden">
         {liveAnnouncement}
       </div>
+
+      <QuotationMakerModal
+        open={pdfOpen}
+        onClose={() => setPdfOpen(false)}
+        locale={locale}
+        quoteCode={savedCode}
+        onEnsureSavedCode={handleEnsureSavedCode}
+        pkg={currentPkg}
+        addons={activeAddons}
+        quote={quote}
+        initialPaymentTerm={negotiation.paymentTerms}
+      />
     </div>
   );
 }

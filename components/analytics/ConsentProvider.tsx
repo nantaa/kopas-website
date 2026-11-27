@@ -34,7 +34,10 @@ interface EventPayload {
     | "whatsapp_click"
     | "finder_started"
     | "finder_completed"
-    | "language_changed";
+    | "language_changed"
+    | "negotiation_opened"
+    | "tradeoff_applied"
+    | "quote_negotiated";
   props: Record<string, string | number | boolean>;
   path: string;
   locale: "id" | "en";
