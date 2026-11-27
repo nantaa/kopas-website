@@ -1,14 +1,14 @@
-# Deploying Kode Pagi Studio to Supabase Cloud & Netlify
+# Deploying Kode Pagi Studio to Supabase Cloud & Vercel
 
-This guide deploys **Kode Pagi Studio** (`kodepagistudio`) cleanly to **Supabase** (Postgres, Auth, Storage, `pg_cron`) and **Netlify** (Next.js App Router).
+This guide deploys **Kode Pagi Studio** (`kodepagistudio`) cleanly to **Supabase** (Postgres, Auth, Storage, `pg_cron`) and **Vercel** (Next.js App Router).
 
 ---
 
 ## 1. Prerequisites
 
-- Git repository pushed to GitHub (`https://github.com/nantaa/kopas-website.git` or your mirror), where `kodepagistudio` is either the repository root or configured as the Netlify **Base directory**.
+- Git repository pushed to GitHub (`https://github.com/nantaa/kopas-website.git` or your mirror), where `kodepagistudio` is either the repository root or configured as the Vercel **Root Directory**.
 - A **Supabase** project (Cloud) created in your nearest region (e.g. `ap-southeast-1` Singapore).
-- A **Netlify** account linked to your Git provider.
+- A **Vercel** account linked to your GitHub provider.
 - Local **Supabase CLI** (`npx --yes supabase` v3+) or access to Supabase **SQL Editor**.
 
 ---
@@ -29,10 +29,10 @@ npx --yes supabase login
 npx --yes supabase link --project-ref <YOUR_PROJECT_REF>
 
 # Push all SQL migrations in timestamp order:
-# 1. 202611270001_initial_schema.sql         (tables, RLS policies, RPCs, storage bucket)
-# 2. 202611270002_apps_pricing.sql           (ERP, Productivity, SaaS packages + finder updates)
+# 1. 202611270001_initial_schema.sql          (tables, RLS policies, RPCs, storage bucket)
+# 2. 202611270002_apps_pricing.sql            (ERP, Productivity, SaaS packages + finder updates)
 # 3. 202611280001_schedule_and_negotiation.sql (50d/35d/40d schedule calibration + negotiation columns)
-# 4. 202611280002_fix_finder_encoding.sql    (pure-ASCII chr(8211) repair for finder en-dashes)
+# 4. 202611280002_fix_finder_encoding.sql     (pure-ASCII chr(8211) repair for finder en-dashes)
 npx --yes supabase db push
 ```
 
@@ -56,8 +56,8 @@ In Supabase Dashboard → **Database → Extensions**, enable `pg_cron`. Then re
 2. Go to **Authentication → Sign In / Providers** global settings:
    - Turn **Allow new users to sign up** **OFF** (prevents unauthorized public signups).
 3. Go to **Authentication → URL Configuration**:
-   - **Site URL**: `https://<your-domain-or-site>.netlify.app`
-   - **Redirect URLs**: add `https://<your-domain-or-site>.netlify.app/admin` and `https://<your-domain-or-site>.netlify.app/admin/login`
+   - **Site URL**: `https://<your-project>.vercel.app` (or your custom domain)
+   - **Redirect URLs**: add `https://<your-project>.vercel.app/admin` and `https://<your-project>.vercel.app/admin/login` (plus any custom domain equivalents)
 4. Create your admin user in **Authentication → Users → Add user → Create new user** (e.g. `rifai.aryo@gmail.com`, check **Auto Confirm User**).
 5. Copy that user's **UUID** and grant admin access in SQL Editor:
 
@@ -76,9 +76,9 @@ From **Project Settings → API**:
 
 ---
 
-## 3. Step 2 — Deploy Next.js App to Netlify
+## 3. Step 2 — Deploy Next.js App to Vercel
 
-`netlify.toml` is preconfigured with Node `22`, `pnpm build`, and `SECRETS_SCAN_OMIT_KEYS` for public `NEXT_PUBLIC_*` variables.
+`vercel.json` is preconfigured with `"framework": "nextjs"`, `"installCommand": "pnpm install"`, and `"buildCommand": "pnpm build"`. `.nvmrc` targets Node `22`.
 
 ### 3.1 Static Assets Included in Repository
 
@@ -87,35 +87,38 @@ Verify these committed assets are present before deploying:
 - `public/kode_pagi_studio_logomark.png`, `public/kode_pagi_studio_logotype.png`, `public/kode_pagi_studio_transparent.png`, plus compressed assets in `public/brand/` (`logomark-pdf.png`, `logo-transparent-sm.png`) and `public/og-default.png` / `public/apple-touch-icon.png`.
 - `public/images/packages/*.webp` (9 package illustrations).
 
-### 3.2 Create Netlify Site & Build Settings
+### 3.2 Create Vercel Project & Build Settings
 
-1. In Netlify, choose **Add new site → Import an existing project**.
-2. Set:
-   - **Base directory**: leave blank when `kodepagistudio` is the repo root (`nantaa/kopas-website`), or set `kodepagistudio` if deploying from a monorepo root.
-   - **Build command**: `pnpm build` (read automatically from `netlify.toml`).
-   - **Publish directory**: leave default for Netlify Next.js runtime (`.next`).
-   - **Package manager / Node**: Node `22` (`.nvmrc` & `netlify.toml` enforce `22`).
+1. In Vercel, click **Add New → Project** and import your Git repository.
+2. Confirm **Build and Output Settings**:
+   - **Framework Preset**: `Next.js`
+   - **Root Directory**: leave `.` if `kodepagistudio` is the repo root (`nantaa/kopas-website`), or select `kodepagistudio` if deploying from a monorepo root.
+   - **Install Command**: `pnpm install` (automatically read from `vercel.json`).
+   - **Build Command**: `pnpm build` (automatically read from `vercel.json`).
+   - **Output Directory**: default (`.next`).
+   - **Node.js Version**: `22.x` (matched by `.nvmrc` in **Settings → Build and Deployment**).
+   - **Serverless Function Region**: set to Singapore (`sin1`) under **Settings → Functions** so Vercel Functions sit close to Supabase `ap-southeast-1`.
 
-### 3.3 Add Environment Variables in Netlify
+### 3.3 Add Environment Variables in Vercel
 
-Go to **Site configuration → Environment variables** and add all 6 keys from `.env.example` (scope: **Builds** and **Functions**):
+Go to **Project Settings → Environment Variables** and add all 6 keys from `.env.example`:
 
-| Key | Value | Scope Note |
+| Key | Value | Environment Scope |
 | --- | --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | `https://<project-ref>.supabase.co` | Public (used by browser + CSP header in `next.config.ts`) |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `<your-supabase-anon-key>` | Public |
-| `NEXT_PUBLIC_SITE_URL` | `https://<your-domain-or-site>.netlify.app` | No trailing slash; drives canonical URLs, `robots.txt`, `sitemap.xml`, and API `Origin` check |
-| `NEXT_PUBLIC_WHATSAPP_NUMBER` | `6287873745650` | Digits only (`wa.me/<digits>`) |
-| `NEXT_PUBLIC_INDEXABLE` | `true` | Use `false` on preview/staging branches to output `Disallow: /` |
-| `SUPABASE_SERVICE_ROLE_KEY` | `<your-supabase-service-role-key>` | **Secret** — never prefix with `NEXT_PUBLIC_` |
+| `NEXT_PUBLIC_SUPABASE_URL` | `https://<project-ref>.supabase.co` | Production, Preview |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `<your-supabase-anon-key>` | Production, Preview |
+| `NEXT_PUBLIC_SITE_URL` | `https://<your-project>.vercel.app` (no trailing slash) | Production (set preview URL or domain as needed) |
+| `NEXT_PUBLIC_WHATSAPP_NUMBER` | `6287873745650` | Production, Preview |
+| `NEXT_PUBLIC_INDEXABLE` | `true` for **Production**, `false` for **Preview** | Separate per scope to keep staging previews `noindex` |
+| `SUPABASE_SERVICE_ROLE_KEY` | `<your-supabase-service-role-key>` (**Secret**) | Production, Preview — never prefix with `NEXT_PUBLIC_` |
 
-> **Important CSP / Cache Note:** `next.config.ts` computes `Content-Security-Policy` (`connect-src`, `img-src`, `font-src 'self'`) and `images.remotePatterns` from `NEXT_PUBLIC_SUPABASE_URL` at build/server startup. Trigger **Clear cache and deploy site** whenever `NEXT_PUBLIC_SUPABASE_URL` or `NEXT_PUBLIC_SITE_URL` changes.
+> **Important CSP / Cache Note:** `next.config.ts` computes `Content-Security-Policy` (`connect-src`, `img-src`, `font-src 'self'`) and `images.remotePatterns` from `NEXT_PUBLIC_SUPABASE_URL` at build/server startup. Trigger **Redeploy** with **Use existing Build Cache** unchecked whenever `NEXT_PUBLIC_SUPABASE_URL` or `NEXT_PUBLIC_SITE_URL` changes.
 
 ---
 
 ## 4. Step 3 — Post-Deploy Verification Checklist
 
-After Netlify finishes deploying:
+After Vercel finishes deploying:
 
 1. **Health & DB Connectivity:** Open `https://<your-domain>/api/health` → confirm HTTP `200` and `{"status":"ok"}`.
 2. **Storefront, Brand Assets & Hero:**
@@ -130,4 +133,4 @@ After Netlify finishes deploying:
    - Visit `/admin` logged out → verify redirect to `/admin/login`.
    - Sign in with your Supabase admin email → verify your test quote and negotiation fields appear in `/admin/quotes`, test CSV export (`/api/admin/quotes-csv`), and remove synthetic test rows if desired.
    - Verify public signup fails (disabled in Supabase Auth).
-6. **Custom Domain (Optional):** Attach your domain in Netlify **Domain management**, enable HTTPS, update `NEXT_PUBLIC_SITE_URL` in Netlify, update **Site URL** / **Redirect URLs** in Supabase Auth, and redeploy.
+6. **Custom Domain (Optional):** Attach your domain in Vercel **Settings → Domains**, wait for TLS provisioning, update `NEXT_PUBLIC_SITE_URL` in Vercel **Production** env vars, update **Site URL** / **Redirect URLs** in Supabase Auth, and redeploy.
