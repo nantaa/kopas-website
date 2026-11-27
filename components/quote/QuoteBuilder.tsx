@@ -717,7 +717,7 @@ export default function QuoteBuilder({
                 <span className="tabular-nums">+{formatIDR(quote.rushFee)}</span>
               </div>
             )}
-            <TimelineBar steps={quote.steps} locale={locale} totalDays={quote.deliveryDays} />
+            <TimelineBar steps={quote.steps} locale={locale} totalDays={quote.deliveryDays} compact />
           </div>
         )}
 

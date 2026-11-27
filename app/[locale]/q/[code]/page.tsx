@@ -269,7 +269,7 @@ export default async function SharedQuotePage({
                 {t("quote.seeSchedule")}
               </summary>
               <div className="mt-3">
-                <TimelineBar steps={steps} locale={typedLocale} totalDays={quoteRow.delivery_days} />
+                <TimelineBar steps={steps} locale={typedLocale} totalDays={quoteRow.delivery_days} compact />
               </div>
             </details>
 

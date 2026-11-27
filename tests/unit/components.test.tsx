@@ -132,23 +132,28 @@ describe("QuoteBuilder & FinderStepper UI Components", () => {
     );
   });
 
-  it("TimelineBar compact=true renders a vertical list, not the horizontal grid", () => {
+  it("TimelineBar renders proportional segmented ribbon, decoupled milestone ledger with day ranges, and cross-highlights", () => {
     const erp = FALLBACK_PACKAGES.find((p) => p.slug === "erp-system")!;
-    // Compute basic steps array matching ComputedTimelineStep shape
     const steps = erp.steps.map((s) => ({ ...s, addedDays: 0, baseDays: s.days, rushCutDays: 0 }));
     render(
       <NextIntlClientProvider locale="en" messages={enMessages}>
         <TimelineBar steps={steps} locale="en" totalDays={erp.base_days} compact />
       </NextIntlClientProvider>
     );
-    // compact mode: must render a <ul> (vertical list) always visible
+    const ribbon = screen.getByTestId("timeline-ribbon");
+    expect(ribbon).toBeInTheDocument();
     const list = screen.getByRole("list");
     expect(list).toBeInTheDocument();
-    // must show all 5 phase labels as list items
     const items = screen.getAllByRole("listitem");
     expect(items).toHaveLength(steps.length);
-    // days text must appear
     expect(screen.getByText(/25 working days/i)).toBeInTheDocument();
+    expect(screen.getByText(/D1–D6/i)).toBeInTheDocument();
+
+    // Hovering first row highlights matching segment
+    fireEvent.mouseEnter(items[0]);
+    const segments = ribbon.querySelectorAll("[data-step]");
+    expect(segments[0]).toHaveAttribute("data-active", "true");
+    expect(segments[1]).toHaveAttribute("data-dimmed", "true");
   });
 
   it("QuoteBuilder left column and aside carry no-print class", () => {
